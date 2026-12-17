@@ -5,8 +5,17 @@ import type { AppState } from './store/types';
 import type { Storage } from './storage/storage';
 import { PlayersScreen } from './screens/Players';
 import { RoundScreen } from './screens/Round';
+import { PointsScreen } from './screens/Points';
+import { SettingsScreen } from './screens/Settings';
 
-export type Tab = 'players' | 'round';
+export type Tab = 'players' | 'round' | 'points' | 'settings';
+
+const tabs: [Tab, string][] = [
+  ['players', 'Players'],
+  ['round', 'Round'],
+  ['points', 'Points'],
+  ['settings', 'Settings'],
+];
 
 /** Runs a change, saves it, and shows a plain message if the change is refused. */
 export type Run = (change: (s: AppState) => AppState) => boolean;
@@ -64,14 +73,16 @@ export function App({ storage, now = () => new Date(), seed = () => Date.now() }
           </button>
         </div>
       )}
-      {tab === 'players' ? <PlayersScreen {...ctx} /> : <RoundScreen {...ctx} />}
+      {tab === 'players' && <PlayersScreen {...ctx} />}
+      {tab === 'round' && <RoundScreen {...ctx} />}
+      {tab === 'points' && <PointsScreen {...ctx} />}
+      {tab === 'settings' && <SettingsScreen {...ctx} />}
       <nav class="tabs" aria-label="Screens">
-        <button type="button" class={tab === 'players' ? 'active' : ''} aria-current={tab === 'players'} onClick={() => setTab('players')}>
-          Players
-        </button>
-        <button type="button" class={tab === 'round' ? 'active' : ''} aria-current={tab === 'round'} onClick={() => setTab('round')}>
-          Round
-        </button>
+        {tabs.map(([id, label]) => (
+          <button type="button" key={id} class={tab === id ? 'active' : ''} aria-current={tab === id} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
       </nav>
     </div>
   );

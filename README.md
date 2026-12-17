@@ -9,9 +9,9 @@
 
 ## Status
 
-Build step 2 of 5: Players and Round screens, saved on the device. Live at https://gmujumdar.github.io/pairplay/ after each merge to `main`.
+Build step 3 of 5: Players, Round, Swap, Points and Settings screens, with backup and restore. Live at https://gmujumdar.github.io/pairplay/ after each merge to `main`.
 
-Coming next: swap a player, points table, settings, backup and restore (step 3); offline and home screen install (step 4).
+Coming next: offline and home screen install, tablet and laptop layouts (step 4); polish (step 5).
 
 ## Commands
 

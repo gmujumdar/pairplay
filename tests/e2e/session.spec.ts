@@ -28,3 +28,47 @@ test('run a short session and keep it after reloading', async ({ page }, info) =
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('swap a player, see points, and use settings', async ({ page }, info) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: "Start tonight's session" }).click();
+  for (const n of names) {
+    await page.getByLabel('New player name').fill(n);
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+  }
+  await page.getByRole('button', { name: 'Make round 1' }).click();
+
+  // Swap: court 2 has no result yet, and one player is sitting out.
+  const court2 = page.getByRole('region', { name: 'Court 2' });
+  await court2.getByRole('button', { name: 'Swap a player' }).click();
+  await expect(page.getByRole('heading', { name: 'Swap a player' })).toBeVisible();
+  await page.getByRole('group', { name: '1. Who has to stop?' }).getByRole('radio').first().check();
+  await page.getByRole('group', { name: '2. Who comes in?' }).getByRole('radio').first().check();
+  await page.screenshot({ path: `test-results/${info.project.name}-swap.png`, fullPage: true });
+  await page.getByRole('button', { name: /^Swap .+ for .+/ }).click();
+  await expect(court2).toContainText('came in for');
+
+  // A result, then the points table.
+  await page.getByRole('region', { name: 'Court 1' }).locator('button.pair').first().click();
+  await page.getByRole('button', { name: 'Points', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Points' })).toBeVisible();
+  await expect(page.locator('table')).toContainText('50');
+  await page.screenshot({ path: `test-results/${info.project.name}-points.png`, fullPage: true });
+
+  // Settings: change win points, and it is kept.
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByLabel('Points for a win').fill('100');
+  await page.getByLabel('Points for a win').blur();
+  await page.screenshot({ path: `test-results/${info.project.name}-settings.png`, fullPage: true });
+  await page.reload();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.getByLabel('Points for a win')).toHaveValue('100');
+
+  // Backup downloads a file.
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save backup file' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^pairplay-backup-\d{4}-\d{2}-\d{2}\.json$/);
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

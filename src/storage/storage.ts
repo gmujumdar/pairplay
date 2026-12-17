@@ -20,6 +20,7 @@ export function upgrade(raw: unknown): AppState {
     sessions: Array.isArray(data.sessions) ? data.sessions : [],
     currentSessionId: typeof data.currentSessionId === 'string' ? data.currentSessionId : null,
     settings: { ...base.settings, ...(data.settings ?? {}) },
+    lastBackupAt: typeof data.lastBackupAt === 'string' ? data.lastBackupAt : null,
   };
 }
 

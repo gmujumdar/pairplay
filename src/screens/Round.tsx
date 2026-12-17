@@ -1,10 +1,13 @@
 import { useState } from 'preact/hooks';
 import type { ScreenProps } from '../app';
-import { currentSession, makeRound, missingResults, reshuffle, setWinner } from '../store/actions';
+import { availableToSwapIn, currentSession, makeRound, missingResults, reshuffle, setWinner } from '../store/actions';
+import { SwapScreen } from './Swap';
 import type { Game, Winner } from '../rules';
 import { capital, placeWord } from './words';
 
-export function RoundScreen({ state, run, rng, goTo }: ScreenProps) {
+export function RoundScreen(props: ScreenProps) {
+  const { state, run, rng, goTo } = props;
+  const [swapping, setSwapping] = useState<number | null>(null);
   const session = currentSession(state);
   const total = session?.rounds.length ?? 0;
   const [viewing, setViewing] = useState<number | null>(null);
@@ -33,7 +36,13 @@ export function RoundScreen({ state, run, rng, goTo }: ScreenProps) {
     );
   }
 
+  if (swapping !== null) {
+    return <SwapScreen {...props} round={round} court={swapping} onDone={() => setSwapping(null)} />;
+  }
+
   const locked = round.games.some((g) => g.winner !== null);
+  const canSwap = availableToSwapIn(round).length > 0;
+  const onCourt = new Set(round.games.flatMap((g) => [...g.pairA, ...g.pairB]));
   const pick = (g: Game, w: Winner) => run((s) => setWinner(s, round.number, g.court, g.winner === w ? null : w));
 
   const next = () => {
@@ -68,21 +77,34 @@ export function RoundScreen({ state, run, rng, goTo }: ScreenProps) {
               <h2>
                 {place} {g.court}
               </h2>
-              {g.winner !== null && <span class="saved">{g.winner === 'none' ? 'No result' : 'Result saved'}</span>}
+              {g.winner !== null ? (
+                <span class="saved">{g.winner === 'none' ? 'No result' : 'Result saved'}</span>
+              ) : (
+                canSwap && (
+                  <button type="button" class="link swap" onClick={() => setSwapping(g.court)}>
+                    Swap a player
+                  </button>
+                )
+              )}
             </div>
             <PairButton game={g} side="A" label={`${name(g.pairA[0])} & ${name(g.pairA[1])}`} onPick={() => pick(g, 'A')} />
             <span class="vs">vs</span>
             <PairButton game={g} side="B" label={`${name(g.pairB[0])} & ${name(g.pairB[1])}`} onPick={() => pick(g, 'B')} />
+            {g.swaps.map((x, i) => (
+              <p class="hint" key={i}>
+                {name(x.in)} came in for {name(x.out)}
+              </p>
+            ))}
             <button type="button" class="link small" aria-pressed={g.winner === 'none'} onClick={() => pick(g, 'none')}>
               {g.winner === 'none' ? 'Undo "no result"' : 'No result'}
             </button>
           </section>
         ))}
-        {round.sittingOut.length > 0 && (
+        {round.sittingOut.some((x) => !onCourt.has(x.player)) && (
           <section>
-            <h2 class="section-title">Sitting out ({round.sittingOut.length})</h2>
+            <h2 class="section-title">Sitting out ({round.sittingOut.filter((x) => !onCourt.has(x.player)).length})</h2>
             <div class="chips">
-              {round.sittingOut.map((s) => (
+              {round.sittingOut.filter((x) => !onCourt.has(x.player)).map((s) => (
                 <span class="tag sit" key={s.player}>
                   {name(s.player)}
                   {s.volunteered ? ' · volunteer' : ''}

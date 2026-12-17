@@ -9,13 +9,16 @@
 
 ## Status
 
-Build step 1 of 5: the rules (sit-out, pairing, points) with tests. Screens come next.
+Build step 2 of 5: Players and Round screens, saved on the device. Live at https://gmujumdar.github.io/pairplay/ after each merge to `main`.
+
+Coming next: swap a player, points table, settings, backup and restore (step 3); offline and home screen install (step 4).
 
 ## Commands
 
 ```sh
 npm install
-npm test          # rule tests
+npm test          # rule, data and screen tests
+npm run test:e2e  # full session in a real browser, at phone and laptop sizes
 npm run dev       # local preview
 npm run build     # production build into dist/
 ```
@@ -23,4 +26,7 @@ npm run build     # production build into dist/
 ## Code layout
 
 - `src/rules/` — sit-out, pairing and points logic. No screen code; every function is tested.
-- `tests/rules/` — Vitest tests.
+- `src/store/` — app data and every change to it (add player, tick in, make round, record winner).
+- `src/storage/` — saving to the browser's IndexedDB.
+- `src/screens/` — Players and Round screens.
+- `tests/` — Vitest tests for rules, data and screens; Playwright tests in `tests/e2e/`.

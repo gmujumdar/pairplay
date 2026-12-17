@@ -52,6 +52,12 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
     .filter((p) => showHidden || !p.hidden)
     .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 
+  const end = () => {
+    const missing = session ? session.rounds.flatMap((r) => r.games).filter((g) => g.winner === null).length : 0;
+    const note = missing > 0 ? ` ${missing} game${missing === 1 ? ' has' : 's have'} no result and won't count.` : '';
+    if (confirm(`End tonight's session? Its rounds and points are kept.${note}`)) run(endSession);
+  };
+
   const make = () => {
     if (run((s) => makeRound(s, rng()))) goTo('round');
   };
@@ -59,8 +65,17 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
   return (
     <>
       <header class="bar">
-        <p class="brand">PAIRPLAY</p>
-        <h1>{session ? "Tonight's session" : 'Players'}</h1>
+        <div class="bar-top">
+          <div>
+            <p class="brand">PAIRPLAY</p>
+            <h1>{session ? "Tonight's session" : 'Players'}</h1>
+          </div>
+          {session && (
+            <button type="button" class="end-session" onClick={end}>
+              End session
+            </button>
+          )}
+        </div>
         <p class="sub">
           {session
             ? `${formatDay(session.date)} · ${here} here · round ${nextRound} next`
@@ -176,17 +191,6 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
               </button>
             )}
           </>
-        )}
-        {session && (
-          <button
-            type="button"
-            class="link end"
-            onClick={() => {
-              if (confirm('End this session? Its rounds and points are kept.')) run(endSession);
-            }}
-          >
-            End session
-          </button>
         )}
       </main>
       {session && (

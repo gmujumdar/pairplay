@@ -1,6 +1,6 @@
-# Pairadise
+# PairPlay
 
-**Pair perfectly.** A web app that makes fair doubles pairings for a group session of any court or table sport (badminton, tennis, pickleball, padel, table tennis).
+**Fair play, every pair.** A web app that makes fair doubles pairings for a group session of any court or table sport (badminton, tennis, pickleball, padel, table tennis).
 
 - Picks who sits out: nobody sits twice until everyone has sat once. Volunteers go first; late arrivals go first in round 1.
 - Pairs everyone else, avoiding repeat partners first and repeat opponents second.

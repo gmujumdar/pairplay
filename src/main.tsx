@@ -4,8 +4,8 @@ import { render } from 'preact';
 function App() {
   return (
     <main style={{ fontFamily: 'system-ui, sans-serif', padding: '24px' }}>
-      <h1>Pairadise</h1>
-      <p>Pair perfectly. Screens are coming in the next step.</p>
+      <h1>PairPlay</h1>
+      <p>Fair play, every pair. Screens are coming in the next step.</p>
     </main>
   );
 }

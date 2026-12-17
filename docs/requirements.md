@@ -42,8 +42,8 @@ Nobody sits out twice until every present player has sat out once. Then the coun
 
 - **How many sit:** players present minus 4 for each court used. Example: 14 players, 2 courts means 8 play and 6 sit.
 - **Volunteers first:** players marked “sit out next round” fill the sit-out spots first. Volunteering counts as their sit turn, the same as being picked.
-- **Then random:** remaining spots go to players picked at random from those who have sat out the fewest times.
-- **First round only:** first come, first play. After volunteers, the players ticked in last sit out. From round 2 the fewest-sits rule above applies.
+- **Then by turn:** remaining spots go to those who have sat out the fewest times; among them, whoever arrived last sits first. So every round the sit-out order runs from the last arrival back to the first, then starts again.
+- **Round 1:** first come, first play: the players ticked in last sit out. The same last-to-first order continues in every later round.
 - **No back-to-back sits** unless the player volunteered.
 
 ## Results and points
@@ -63,7 +63,7 @@ Each winner gets +50 and each loser gets -50 by default. Points carry over from 
 Players can join or leave at any time; changes take effect from the next round.
 
 - **Arriving:** the organiser ticks the player in. The tick-in order is kept. Ticked before the first round means on time; after that means late.
-- **Joining late:** the player enters the pool for the next round. They count as having already sat out once, since they missed rounds.
+- **Joining late:** the player enters the pool for the next round. They are the latest arrival, so they are first in line to sit out, then follow the normal last-to-first order.
 - **Leaving:** the organiser marks the player as gone. They are left out of later rounds. Their points stay.
 - **Swapping mid-game:** if a player has to stop during a game (for example, injury), the organiser can swap in someone who is sitting out. The swapped-in player’s sit turn still counts.
 - **Coming back:** the organiser ticks them in again. Their sit-out and partner history for the night is kept.
@@ -115,7 +115,7 @@ Decided (Girish, 17 Dec 2026):
 
 1. **On-time cut-off:** anyone ticked in before the first round is on time.
 2. **Late arrivals in round 1:** a late player who sits out round 1 has used their sit turn.
-3. **Joining mid-session:** a newcomer counts as having already sat out once, so they play straight away.
+3. **Joining mid-session:** a newcomer is the latest arrival, so they sit out first (changed 17 Dec 2026; earlier they played straight away).
 4. **Repeat history:** “no repeat partners” and “no repeat opponents” look at tonight’s session only.
 5. **Points reset:** running totals never reset.
 
@@ -127,3 +127,5 @@ Decided (Girish, 17 Dec 2026):
 10. **End session:** shown prominently at the top of the Players screen.
 
 11) **Look and feel (UX review, 17 Dec 2026):** navy and yellow colours, the phone’s own font (nothing to download), no backup banner during play, arrival numbers instead of “On time”, rename and hide in Settings.
+
+12. **Sit-out order in all rounds:** whoever came last sits out first, and the sequence continues back to the first arrival, then repeats (no random pick).

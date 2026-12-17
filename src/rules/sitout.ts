@@ -1,4 +1,4 @@
-import { shuffle, type Rng } from './random';
+import type { Rng } from './random';
 import type { PlayerId, SitOut } from './types';
 
 export const PLAYERS_PER_GAME = 4;
@@ -38,12 +38,12 @@ export interface SitOutResult {
 
 /**
  * Picks who sits out this round.
- * Order: volunteers, then (round 1 only) the last players to arrive, then players who have sat
- * the fewest times, avoiding anyone who sat last round. Ties are broken at random.
- * Together this means nobody sits twice until everyone present has sat once.
+ * Order: volunteers first, then players who have sat the fewest times, avoiding anyone who sat
+ * last round; among equals, the latest arrival sits first. So the sit-out order runs from the last
+ * to arrive back to the first, round after round, and nobody sits twice until everyone has sat once.
  */
 export function pickSitOuts(input: SitOutInput): SitOutResult {
-  const { players, courts, roundNumber, rng } = input;
+  const { players, courts } = input;
   if (players.length < PLAYERS_PER_GAME) throw new NotEnoughPlayersError(players.length);
 
   const used = courtsUsed(players.length, courts);
@@ -51,28 +51,26 @@ export function pickSitOuts(input: SitOutInput): SitOutResult {
   const present = new Set(players);
   const count = (p: PlayerId) => input.sitCounts[p] ?? 0;
   const satLast = new Set(input.satLastRound);
+  const arrival = new Map(players.map((p, i) => [p, i]));
 
-  // Shuffle first so that a stable sort leaves equal players in random order.
-  const byFairness = (list: PlayerId[]) =>
-    shuffle(list, rng).sort(
-      (a, b) => count(a) - count(b) || Number(satLast.has(a)) - Number(satLast.has(b)),
+  // Fewest sits first, then not back-to-back, then the latest arrival first.
+  const byTurn = (list: PlayerId[]) =>
+    [...list].sort(
+      (a, b) =>
+        count(a) - count(b) ||
+        Number(satLast.has(a)) - Number(satLast.has(b)) ||
+        (arrival.get(b) ?? 0) - (arrival.get(a) ?? 0),
     );
 
   const chosen: SitOut[] = [];
   const isChosen = (p: PlayerId) => chosen.some((s) => s.player === p);
 
-  // 1. Volunteers. If there are more volunteers than spots, those who sat least go first.
-  const volunteers = byFairness(unique(input.volunteers).filter((p) => present.has(p)));
+  // 1. Volunteers. If there are more volunteers than spots, those whose turn it is go first.
+  const volunteers = byTurn(unique(input.volunteers).filter((p) => present.has(p)));
   for (const p of volunteers.slice(0, spots)) chosen.push({ player: p, volunteered: true });
 
-  // 2. Round 1 only: first come, first play. The last to arrive sit out.
-  if (roundNumber === 1) {
-    const lastFirst = players.filter((p) => !isChosen(p)).reverse().sort((a, b) => count(a) - count(b));
-    for (const p of lastFirst.slice(0, spots - chosen.length)) chosen.push({ player: p, volunteered: false });
-  }
-
-  // 3. Everyone else, fewest sits first, avoiding back-to-back sits.
-  const rest = byFairness(players.filter((p) => !isChosen(p)));
+  // 2. Everyone else, in turn.
+  const rest = byTurn(players.filter((p) => !isChosen(p)));
   for (const p of rest.slice(0, spots - chosen.length)) chosen.push({ player: p, volunteered: false });
 
   const sitting = new Set(chosen.map((s) => s.player));
@@ -92,11 +90,12 @@ export function addSitOuts(sitCounts: Record<PlayerId, number>, sittingOut: SitO
 
 /**
  * Sit count for a player who joins after round 1.
- * They count as having already sat once in the current cycle, so they play straight away.
+ * They start level with those who have sat the least, so, as the latest arrival, they are first
+ * in line to sit out (whoever came last sits first).
  */
 export function sitCountForNewcomer(sitCountsOfPresent: number[]): number {
   if (sitCountsOfPresent.length === 0) return 0;
-  return Math.min(...sitCountsOfPresent) + 1;
+  return Math.min(...sitCountsOfPresent);
 }
 
 function unique<T>(items: T[]): T[] {

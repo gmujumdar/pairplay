@@ -75,9 +75,9 @@ Runs first each round, before pairing.
 1. **Who is playing:** everyone ticked in and not marked as left, kept in tick-in (arrival) order.
 2. **How many sit:** players − (4 × courts used), where courts used = the smaller of the court count and players ÷ 4 (rounded down). Under 4 players: stop and show a message.
 3. **Volunteers first:** players marked “sit next” fill the spots. If there are more volunteers than spots, those with the lowest sit-out count sit.
-4. **First round only:** first come, first play. The players ticked in last fill the remaining spots.
-5. **Then by fairness:** the remaining spots go to players with the lowest sit-out count, picked at random among equals. A player who sat last round is skipped unless there is no other choice.
-6. **Update counts:** each player who sits gets +1 to their sit-out count. A player joining after round 1 starts with a count equal to the lowest count among players already there, plus 1 (so they count as having sat once and play straight away).
+4. **Round 1:** no special rule needed: the arrival tie-break below already makes the last to arrive sit first.
+5. **Then by fairness:** the remaining spots go to players with the lowest sit-out count, and among equals the latest arrival first (no random pick). A player who sat last round is skipped unless there is no other choice.
+6. **Update counts:** each player who sits gets +1 to their sit-out count. A player joining after round 1 starts with a count equal to the lowest count among players already there; as the latest arrival they are first in line to sit.
 
 ## Pairing logic
 

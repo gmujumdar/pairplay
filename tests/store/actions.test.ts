@@ -84,15 +84,13 @@ describe('session', () => {
     expect(lastRound(currentSession(s)!)!.sittingOut.map((x) => x.player)).toEqual(['p6', 'p4']);
   });
 
-  it('a late arrival in round 2 plays straight away', () => {
-    for (let seed = 1; seed <= 10; seed++) {
-      let s = tickAll(withPlayers(10), ids(9));
-      s = makeRound(s, makeRng(seed)); // 1 sits
-      s = toggleHere(s, 'p10', T('19:30'));
-      s = makeRound(s, makeRng(seed + 100)); // 2 sit
-      const sat = currentSession(s)!.rounds[1].sittingOut.map((x) => x.player);
-      expect(sat).not.toContain('p10');
-    }
+  it('a late arrival in round 2 is the latest arrival, so they sit out first', () => {
+    let s = tickAll(withPlayers(10), ids(9));
+    s = makeRound(s, makeRng(1)); // 9 here: p9 sits
+    expect(currentSession(s)!.rounds[0].sittingOut.map((x) => x.player)).toEqual(['p9']);
+    s = toggleHere(s, 'p10', T('19:30'));
+    s = makeRound(s, makeRng(2)); // 10 here: 2 sit
+    expect(currentSession(s)!.rounds[1].sittingOut.map((x) => x.player)).toEqual(['p10', 'p8']);
   });
 
   it('unticking before playing removes the player; after playing marks them as left', () => {

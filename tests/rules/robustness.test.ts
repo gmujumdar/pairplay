@@ -16,7 +16,6 @@ it('never crashes and never loses a player, for 4 to 40 players on 1 to 8 courts
           previousRounds: previous,
           sitCounts,
           volunteers: [],
-          late: [],
           winPoints: 50,
           lossPoints: -50,
           rng,

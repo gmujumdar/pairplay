@@ -17,18 +17,16 @@ const empty = (): PlayerStats => ({ points: 0, played: 0, won: 0, lost: 0 });
  * - null (not entered yet): not counted.
  * Points go to the players on court at the end of the game (after swaps).
  */
-export function computeStats(games: Iterable<Game>, startPoints: Record<PlayerId, number> = {}): Map<PlayerId, PlayerStats> {
+export function computeStats(games: Iterable<Game>): Map<PlayerId, PlayerStats> {
   const stats = new Map<PlayerId, PlayerStats>();
   const get = (p: PlayerId) => {
     let s = stats.get(p);
     if (!s) {
       s = empty();
-      s.points = startPoints[p] ?? 0;
       stats.set(p, s);
     }
     return s;
   };
-  for (const p of Object.keys(startPoints)) get(p);
 
   for (const g of games) {
     if (g.winner === null) continue;

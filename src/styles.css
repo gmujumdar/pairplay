@@ -157,8 +157,6 @@ button:disabled { cursor: default; }
 .about { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
 .reminder { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 8px; background: var(--sit-bg); color: #6b3a00; font-size: 15px; }
 .reminder .link { color: #6b3a00; align-self: center; font-weight: 600; }
-.start-points { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
-.start-points input { width: 88px; height: 44px; border: 1px solid var(--field); border-radius: 8px; text-align: center; font-size: 16px; }
 
 @media (min-width: 600px) {
   .points .wide { display: table-cell; }

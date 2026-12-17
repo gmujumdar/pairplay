@@ -4,6 +4,7 @@ import {
   addPlayer,
   currentSession,
   endSession,
+  lastRound,
   makeRound,
   missingResults,
   presentPlayers,
@@ -72,6 +73,15 @@ describe('session', () => {
     const att = currentSession(s)!.attendance;
     expect(att.find((a) => a.playerId === 'p1')!.onTime).toBe(true);
     expect(att.find((a) => a.playerId === 'p9')!.onTime).toBe(false);
+  });
+
+  it('round 1: first to arrive play, last to arrive sit out, whatever the names', () => {
+    let s = withPlayers(10);
+    const order = ['p7', 'p2', 'p10', 'p5', 'p1', 'p9', 'p3', 'p8', 'p4', 'p6'];
+    order.forEach((id, i) => (s = toggleHere(s, id, T(`19:${String(i).padStart(2, '0')}`))));
+    expect(presentPlayers(currentSession(s)!).map((a) => a.playerId)).toEqual(order);
+    s = makeRound(s, makeRng(3));
+    expect(lastRound(currentSession(s)!)!.sittingOut.map((x) => x.player)).toEqual(['p6', 'p4']);
   });
 
   it('a late arrival in round 2 plays straight away', () => {

@@ -28,11 +28,6 @@ describe('points and games played', () => {
     expect(computeStats([g(null)]).size).toBe(0);
   });
 
-  it('adds points carried in from before', () => {
-    expect(computeStats([g('B')], { a: 300, z: 100 }).get('a')!.points).toBe(250);
-    expect(computeStats([], { z: 100 }).get('z')!.points).toBe(100);
-  });
-
   it('fixing a result changes the totals', () => {
     const games = [g('A'), g('A')];
     expect(computeStats(games).get('c')!.points).toBe(-100);

@@ -9,7 +9,6 @@ import {
   makeRound,
   markBackedUp,
   pointsTable,
-  setStartPoints,
   setWinner,
   startSession,
   swapInGame,
@@ -59,12 +58,11 @@ describe('swap a player', () => {
 describe('points table', () => {
   it('shows tonight and all-time, highest total first, and carries over between sessions', () => {
     let s = session(8);
-    s = setStartPoints(s, 'p8', 500);
     s = setWinner(s, 1, 1, 'A');
     s = setWinner(s, 1, 2, 'none');
     const g = currentSession(s)!.rounds[0].games[0];
     let table = pointsTable(s);
-    expect(table[0].player.id).toBe('p8');
+    expect(table[0].tonight.points).toBe(50);
     const winner = table.find((r) => r.player.id === g.pairA[0])!;
     expect(winner.tonight).toEqual({ points: 50, played: 1, won: 1, lost: 0 });
     const court2 = currentSession(s)!.rounds[0].games[1].pairA[0];

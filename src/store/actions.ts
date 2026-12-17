@@ -50,7 +50,7 @@ export function addPlayer(state: AppState, rawName: string, id: PlayerId): AppSt
       clash.hidden ? `${clash.name} is already saved but hidden. Show hidden players to bring them back.` : `${clash.name} is already on the list. Try adding an initial, e.g. "${name} K".`,
     );
   }
-  return { ...state, players: [...state.players, { id, name, hidden: false, startPoints: 0 }] };
+  return { ...state, players: [...state.players, { id, name, hidden: false }] };
 }
 
 export function renamePlayer(state: AppState, id: PlayerId, rawName: string): AppState {
@@ -281,11 +281,6 @@ export function updateSettings(state: AppState, change: Partial<Settings>): AppS
   return { ...state, settings: next };
 }
 
-export function setStartPoints(state: AppState, id: PlayerId, points: number): AppState {
-  if (!Number.isFinite(points) || Math.round(points) !== points) throw new UserError('Points must be a whole number.');
-  return { ...state, players: state.players.map((p) => (p.id === id ? { ...p, startPoints: points } : p)) };
-}
-
 export interface PointsRow {
   player: Player;
   tonight: PlayerStats;
@@ -295,13 +290,12 @@ export interface PointsRow {
 /** Points table: everyone not hidden, plus anyone who played tonight; highest total first. */
 export function pointsTable(state: AppState): PointsRow[] {
   const session = currentSession(state);
-  const starts = Object.fromEntries(state.players.map((p) => [p.id, p.startPoints]));
-  const allTime = computeStats(state.sessions.flatMap((s) => s.rounds.flatMap((r) => r.games)), starts);
+  const allTime = computeStats(state.sessions.flatMap((s) => s.rounds.flatMap((r) => r.games)));
   const tonight = computeStats(session ? session.rounds.flatMap((r) => r.games) : []);
   const zero: PlayerStats = { points: 0, played: 0, won: 0, lost: 0 };
   return state.players
     .filter((p) => !p.hidden || tonight.has(p.id))
-    .map((player) => ({ player, tonight: tonight.get(player.id) ?? zero, allTime: allTime.get(player.id) ?? { ...zero, points: player.startPoints } }))
+    .map((player) => ({ player, tonight: tonight.get(player.id) ?? zero, allTime: allTime.get(player.id) ?? zero }))
     .sort((a, b) => b.allTime.points - a.allTime.points || b.tonight.points - a.tonight.points || a.player.name.localeCompare(b.player.name));
 }
 

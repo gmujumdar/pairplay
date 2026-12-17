@@ -5,8 +5,6 @@ export interface Player {
   name: string;
   /** Hidden players stay in the data (and keep their points) but leave the list. */
   hidden: boolean;
-  /** Points from before the app was used. */
-  startPoints: number;
 }
 
 export interface Attendance {

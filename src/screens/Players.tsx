@@ -3,7 +3,6 @@ import type { ScreenProps } from '../app';
 import {
   addPlayer,
   backupDue,
-  setStartPoints,
   currentSession,
   endSession,
   lastRound,
@@ -186,17 +185,6 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
                           <input id={`rename-${p.id}`} value={renaming} onInput={(e) => setRenaming(e.currentTarget.value)} />
                           <button type="submit">Rename</button>
                         </form>
-                        <label class="start-points">
-                          Points from before PairPlay
-                          <input
-                            type="number"
-                            inputmode="numeric"
-                            value={p.startPoints}
-                            onChange={(e) => {
-                              if (!run((s) => setStartPoints(s, p.id, Number(e.currentTarget.value)))) e.currentTarget.value = String(p.startPoints);
-                            }}
-                          />
-                        </label>
                         <button type="button" onClick={() => run((s) => setHidden(s, p.id, !p.hidden))}>
                           {p.hidden ? 'Show in list' : 'Hide from list (keeps points)'}
                         </button>

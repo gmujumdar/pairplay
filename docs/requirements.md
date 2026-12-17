@@ -1,0 +1,127 @@
+# PairPlay requirements
+
+Dec 17, 2026 · @Girish
+
+## Purpose and users
+
+PairPlay (“Fair play, every pair.”) is a web app that makes fair doubles pairings for a group session of any court or table sport, such as badminton, tennis, pickleball, padel or table tennis. It works round by round and keeps a points table.
+
+- **Who uses it:** one organiser, on one phone. Players do not log in; they look at the organiser’s screen or are told.
+- **What it does:** tracks who is present, picks who sits out, makes pairs for every court, records winners, and keeps points.
+- **Works offline:** it can be added to the phone’s home screen like an app and keeps working with no signal in the hall.
+- **What it does not do:** run singles games, keep game scores (like 21-18), balance teams by skill, or run on players’ own phones.
+
+## How a session runs
+
+All courts start and finish each round together. The steps are:
+
+1. The organiser starts a session and enters the number of courts.
+2. The organiser picks players from the saved list (points carry over, so names are kept) or adds new names.
+3. The organiser ticks players as they arrive. The app keeps this tick-in order, and the Players list shows players in that order (never alphabetical).
+4. Players who want a break can be marked “sit out next round” (volunteer): tap the player’s name on the Players screen, then Sit out next round.
+5. The organiser taps **Make round**. The app picks who sits out, then fills each court with two pairs.
+6. Before any result is entered, the organiser can tap **Reshuffle** if something looks wrong.
+7. After the games, the organiser taps the winning pair on each court.
+8. Repeat from step 5 until the night ends. Players can join or leave between rounds.
+9. The organiser taps End session, shown at the top of the Players screen during a session. Its rounds, results and points are saved.
+
+## Pairing rules
+
+Teams are random, but the app avoids repeats. When rules clash, it follows them in this order:
+
+1. **Sit-out rules come first** (next section).
+2. **No repeat partners.** Two players who were partners earlier in the session should not be partners again.
+3. **No repeat opponents.** Facing the same player again should be rare.
+4. **Otherwise random.** Points and skill play no part in pairing.
+
+Repeats will become unavoidable in long sessions. For example, with 8 players each person has only 7 possible partners, so by round 8 someone must repeat. When that happens, the app picks the pairs that have played together the fewest times, and longest ago.
+
+## Sitting out
+
+Nobody sits out twice until every present player has sat out once. Then the count starts again.
+
+- **How many sit:** players present minus 4 for each court used. Example: 14 players, 2 courts means 8 play and 6 sit.
+- **Volunteers first:** players marked “sit out next round” fill the sit-out spots first. Volunteering counts as their sit turn, the same as being picked.
+- **Then random:** remaining spots go to players picked at random from those who have sat out the fewest times.
+- **First round only:** first come, first play. After volunteers, the players ticked in last sit out. From round 2 the fewest-sits rule above applies.
+- **No back-to-back sits** unless the player volunteered.
+
+## Results and points
+
+Each winner gets +50 and each loser gets -50 by default. Points carry over from one session to the next. A Settings screen holds global choices: sport (changes only wording, such as “table” instead of “court” for table tennis), time zone (India by default), 12- or 24-hour time, points for a win and a loss, usual number of courts, backup reminder, and backup and restore.
+
+- The organiser taps the winning pair on each court. No game scores are entered.
+- Sitting out earns 0 points.
+- A game that is stopped or not finished can be marked “no result”: 0 points for all four.
+- The organiser can fix a wrongly entered result at any time during the session.
+- A points table shows, for each player, games played tonight, points tonight, and their running points total across all sessions. The app also keeps each player’s all-time games played.
+- Every player’s total starts at 0 (no points from before PairPlay are entered) and can go below zero.
+- Points are only for the table. They never affect pairing.
+
+## Arrivals, joining and leaving
+
+Players can join or leave at any time; changes take effect from the next round.
+
+- **Arriving:** the organiser ticks the player in. The tick-in order is kept. Ticked before the first round means on time; after that means late.
+- **Joining late:** the player enters the pool for the next round. They count as having already sat out once, since they missed rounds.
+- **Leaving:** the organiser marks the player as gone. They are left out of later rounds. Their points stay.
+- **Swapping mid-game:** if a player has to stop during a game (for example, injury), the organiser can swap in someone who is sitting out. The swapped-in player’s sit turn still counts.
+- **Coming back:** the organiser ticks them in again. Their sit-out and partner history for the night is kept.
+
+## Edge cases
+
+| Situation | What the app does |
+| --- | --- |
+| Fewer than 4 players | No round is made. The app says it needs at least 4. |
+| Players not a multiple of 4 (e.g. 9 players, odd numbers) | Extras sit out under the sit-out rules. |
+| More courts than needed (e.g. 10 players, 4 courts) | Uses only as many courts as full games allow (2 courts), 2 sit out. |
+| Many extras (e.g. 14 players, 2 courts) | 6 sit each round. Everyone sits once before anyone sits twice. |
+| More volunteers than sit-out spots | Volunteers who have sat the fewest times sit; the others play. |
+| A player leaves in the middle of a game | The organiser can swap in a player who is sitting out, or end the game as “no result”. The player who left is out from the next round. |
+| A result is not entered before the next round | The app warns. The organiser can go back and enter it, or mark “no result”. |
+| A court becomes unavailable | The organiser changes the court count. It applies from the next round. |
+| Repeat partners or opponents can’t be avoided | Picks the least repeated, least recent pairs (see Pairing rules). |
+| Two players with the same name | The app asks for a different name, e.g. “Raj K”. |
+| Phone screen refreshed or app closed | The session continues where it left off. |
+
+## Technical approach
+
+The app is a single web page with no server or login, hosted free on GitHub Pages.
+
+- **Web app:** opened from a link in any browser. It can be added to the home screen (recommended on iPhone) and then works without signal.
+- **All devices:** the layout adjusts to the screen. Phones get one column; tablets and laptops show courts side by side. It is tested on Chrome (Android), Safari (iPhone) and desktop browsers.
+- **Saved roster:** players are added once and kept on the phone. Each session the organiser only ticks who is here. Players can be renamed or hidden without losing points.
+- **Data:** roster, points and history stay in the browser’s storage on that one device. Moving to another device uses Save backup file and Restore.
+- **Hosting:** GitHub Pages serves only the app’s code, which is public. No player data is ever sent there.
+- **Pairing:** each round the app tries a few thousand random line-ups and keeps the one with the fewest repeat partners and opponents.
+
+| Part | Choice | Why |
+| --- | --- | --- |
+| Language | TypeScript (JavaScript with type checks) | Catches mistakes before they reach the phone |
+| Screens | Preact | Tiny (about 4 KB), so it loads fast on a cheap phone |
+| Styling | Plain CSS, phone’s built-in font | No extra downloads; adjusts to any screen |
+| Saved data | Browser storage (IndexedDB, via idb-keyval) | Room for years of history; works offline |
+| Offline and install | Web app manifest + service worker (vite-plugin-pwa) | Home screen icon; works with no signal |
+| Backup | Download and load a JSON file | Move data to a new phone |
+| Build | Vite | Simple, fast build into plain files |
+| Tests | Vitest for pairing and sit-out rules; Playwright for screens at phone and laptop sizes | Proves the rules work before each release |
+| Publishing | GitHub Actions to GitHub Pages | Every approved change goes live automatically |
+
+Target: whole app under about 100 KB.
+
+## Decisions
+
+Decided (Girish, 17 Dec 2026):
+
+1. **On-time cut-off:** anyone ticked in before the first round is on time.
+2. **Late arrivals in round 1:** a late player who sits out round 1 has used their sit turn.
+3. **Joining mid-session:** a newcomer counts as having already sat out once, so they play straight away.
+4. **Repeat history:** “no repeat partners” and “no repeat opponents” look at tonight’s session only.
+5. **Points reset:** running totals never reset.
+
+6) **Where data is kept:** only on the organiser’s phone. No login or hosting. A **Save backup file** button on the Settings screen saves everything to a file, and **Restore** loads it on a new phone.
+
+7. **Round 1 order:** players are kept in tick-in order; in round 1 the first to arrive play and the last ticked in sit out.
+8. **Starting points:** not needed. Totals start at 0.
+9. **Players list order:** tick-in order, no alphabetical sorting. Players not here yet show in the order they were added.
+10. **End session:** shown prominently at the top of the Players screen.

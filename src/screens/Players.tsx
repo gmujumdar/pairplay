@@ -7,7 +7,6 @@ import {
   endSession,
   lastRound,
   makeRound,
-  presentPlayers,
   renamePlayer,
   setCourts,
   setHidden,
@@ -45,15 +44,25 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
   const nextRound = session ? (lastRound(session)?.number ?? 0) + 1 : 1;
   const hiddenCount = state.players.filter((p) => p.hidden).length;
 
-  // Here first, in the order they arrived; then left; then not here, alphabetical.
-  const order = new Map(session ? presentPlayers(session).map((a, i) => [a.playerId, i]) : []);
+  // Here first, then left, then not here. Players who were ticked in keep the order they were
+  // ticked; the rest stay in the order they were added. No alphabetical sorting.
+  const tickOrder = new Map(
+    session
+      ? session.attendance
+          .map((a, i) => ({ a, i }))
+          .sort((x, y) => (x.a.arrivedAt < y.a.arrivedAt ? -1 : x.a.arrivedAt > y.a.arrivedAt ? 1 : x.i - y.i))
+          .map(({ a }, i) => [a.playerId, i] as const)
+      : [],
+  );
   const rank = (p: Player) => {
     const a = att(p.id);
     return !a ? 2 : a.leftAt ? 1 : 0;
   };
   const listed = state.players
-    .filter((p) => showHidden || !p.hidden)
-    .sort((a, b) => rank(a) - rank(b) || (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0) || a.name.localeCompare(b.name));
+    .map((p, added) => ({ p, added }))
+    .filter(({ p }) => showHidden || !p.hidden)
+    .sort((x, y) => rank(x.p) - rank(y.p) || (tickOrder.get(x.p.id) ?? x.added) - (tickOrder.get(y.p.id) ?? y.added))
+    .map(({ p }) => p);
 
   const end = () => {
     const missing = session ? session.rounds.flatMap((r) => r.games).filter((g) => g.winner === null).length : 0;

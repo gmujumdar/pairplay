@@ -65,6 +65,12 @@ export function App({ storage, now = () => new Date(), seed = () => Date.now() }
 
   return (
     <div class="app">
+      <div class="brand">
+        <span class="brand-name">
+          Pair<span>Play</span>
+        </span>
+        <span class="brand-tag">Fair play, every pair.</span>
+      </div>
       {message && (
         <div class="message" role="alert">
           <span>{message}</span>

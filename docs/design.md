@@ -32,7 +32,7 @@ The rules are kept apart from the screens, so they can be tested on their own.
 
 ## Screens
 
-Five screens; four are on a bottom tab bar (Tonight, Round, Points, Settings) and Swap opens from a court. Mock-ups: [PairPlay screens](https://claude.ai/artifact/24pRwbKLc2DEpKncefdgmb).
+Five screens; four are on a bottom tab bar (Tonight, Round, Points, Settings) and Swap opens from a court. A thin navy band with the PairPlay name and tagline stays at the top of every screen. Mock-ups: [PairPlay screens](https://claude.ai/artifact/24pRwbKLc2DEpKncefdgmb).
 
 | Screen | Shows | Organiser can |
 | --- | --- | --- |

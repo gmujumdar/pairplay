@@ -25,6 +25,15 @@ async function startWith(names: string[]) {
 }
 
 describe('Tonight and Round screens', () => {
+  it('shows the PairPlay name at the top of every screen', async () => {
+    const { container } = render(<App storage={memoryStorage()} now={clock} seed={() => 7} />);
+    await screen.findByLabelText('New player name');
+    for (const tab of ['Tonight', 'Round', 'Points', 'Settings']) {
+      fireEvent.click(screen.getByRole('button', { name: tab }));
+      expect(container.querySelector('.brand')?.textContent).toContain('PairPlay');
+    }
+  });
+
   it('starts the session on the first tick, numbers arrivals, and saves', async () => {
     const storage = memoryStorage();
     render(<App storage={storage} now={clock} seed={() => 7} />);

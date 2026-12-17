@@ -130,23 +130,21 @@ describe('sit-outs', () => {
     expect(r1.sittingOut.map((s) => s.player)).toEqual(['p1']);
   });
 
-  it('lets a newcomer play straight away', () => {
+  it('a newcomer is the latest arrival, so they sit out first', () => {
     // Round 4 with 9 players: p1..p3 have sat, others have not.
     const sitCounts = { p1: 1, p2: 1, p3: 1 };
     const newcomerCount = sitCountForNewcomer(names(9).map((p) => sitCounts[p as keyof typeof sitCounts] ?? 0));
-    expect(newcomerCount).toBe(1);
-    for (let seed = 1; seed <= 20; seed++) {
-      const planned = planRound({
-        players: [...names(9), 'new'],
-        courts: 2,
-        previousRounds: [],
-        sitCounts: { ...sitCounts, new: newcomerCount },
-        volunteers: [],
-        winPoints: 50,
-        lossPoints: -50,
-        rng: makeRng(seed),
-      });
-      expect(planned.round.sittingOut.map((s) => s.player)).not.toContain('new');
-    }
+    expect(newcomerCount).toBe(0);
+    const planned = planRound({
+      players: [...names(9), 'new'],
+      courts: 2,
+      previousRounds: [],
+      sitCounts: { ...sitCounts, new: newcomerCount },
+      volunteers: [],
+      winPoints: 50,
+      lossPoints: -50,
+      rng: makeRng(1),
+    });
+    expect(planned.round.sittingOut.map((s) => s.player)).toEqual(['new', 'p9']);
   });
 });

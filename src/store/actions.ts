@@ -103,8 +103,8 @@ export function presentPlayers(session: Session): Attendance[] {
 
 /**
  * Tick or untick a player.
- * Ticking in: before round 1 counts as on time. A player joining after round 1 counts as
- * having sat once, so they play straight away. A player coming back keeps their history.
+ * Ticking in: before round 1 counts as on time. A player joining after round 1 is the latest
+ * arrival, so they are first in line to sit out. A player coming back keeps their history.
  * Unticking: before they have played, they are simply removed; after, they are marked as left.
  */
 export function toggleHere(state: AppState, playerId: PlayerId, now: Date): AppState {
@@ -127,7 +127,7 @@ export function toggleHere(state: AppState, playerId: PlayerId, now: Date): AppS
 
     if (existing) {
       // Coming back after leaving: keep their sit count, but don't let it fall behind the others.
-      const floor = roundsMade ? sitCountForNewcomer(presentPlayers(s).map((a) => a.sitCount)) - 1 : 0;
+      const floor = roundsMade ? sitCountForNewcomer(presentPlayers(s).map((a) => a.sitCount)) : 0;
       return {
         ...s,
         attendance: s.attendance.map((a) =>

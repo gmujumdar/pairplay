@@ -90,11 +90,12 @@ export function addSitOuts(sitCounts: Record<PlayerId, number>, sittingOut: SitO
 
 /**
  * Sit count for a player who joins after round 1.
- * They count as having already sat once in the current cycle, so they play straight away.
+ * They start level with those who have sat the least, so, as the latest arrival, they are first
+ * in line to sit out (whoever came last sits first).
  */
 export function sitCountForNewcomer(sitCountsOfPresent: number[]): number {
   if (sitCountsOfPresent.length === 0) return 0;
-  return Math.min(...sitCountsOfPresent) + 1;
+  return Math.min(...sitCountsOfPresent);
 }
 
 function unique<T>(items: T[]): T[] {

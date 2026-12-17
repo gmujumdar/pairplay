@@ -4,17 +4,17 @@ const names = ['Asha', 'Ben', 'Chen', 'Divya', 'Eli', 'Farah', 'Gopal', 'Hana', 
 
 test('run a short session and keep it after reloading', async ({ page }, info) => {
   await page.goto('./');
-  await page.getByRole('button', { name: "Start tonight's session" }).click();
   for (const n of names) {
     await page.getByLabel('New player name').fill(n);
     await page.getByRole('button', { name: 'Add', exact: true }).click();
   }
-  await expect(page.getByText('9 here')).toBeVisible();
+  for (const n of names) await page.getByLabel(`${n} is here`).check();
+  await expect(page.getByText(/9 here/)).toBeVisible();
   await page.screenshot({ path: `test-results/${info.project.name}-players.png`, fullPage: true });
 
-  await page.getByRole('button', { name: 'Make round 1' }).click();
+  await page.getByRole('button', { name: /Make round 1/ }).click();
   await expect(page.getByRole('heading', { name: 'Round 1' })).toBeVisible();
-  await expect(page.getByText('Sitting out (1)')).toBeVisible();
+  await expect(page.getByLabel('Sitting out')).toBeVisible();
   await page.getByRole('region', { name: 'Court 1' }).locator('button.pair').first().click();
   await expect(page.getByRole('region', { name: 'Court 1' })).toContainText('Won +50');
   await page.screenshot({ path: `test-results/${info.project.name}-round.png`, fullPage: true });
@@ -31,15 +31,16 @@ test('run a short session and keep it after reloading', async ({ page }, info) =
 
 test('swap a player, see points, and use settings', async ({ page }, info) => {
   await page.goto('./');
-  await page.getByRole('button', { name: "Start tonight's session" }).click();
   for (const n of names) {
     await page.getByLabel('New player name').fill(n);
     await page.getByRole('button', { name: 'Add', exact: true }).click();
   }
-  await page.getByRole('button', { name: 'Make round 1' }).click();
+  for (const n of names) await page.getByLabel(`${n} is here`).check();
+  await page.getByRole('button', { name: /Make round 1/ }).click();
 
   // Swap: court 2 has no result yet, and one player is sitting out.
   const court2 = page.getByRole('region', { name: 'Court 2' });
+  await court2.getByLabel('More for Court 2').click();
   await court2.getByRole('button', { name: 'Swap a player' }).click();
   await expect(page.getByRole('heading', { name: 'Swap a player' })).toBeVisible();
   await page.getByRole('group', { name: '1. Who has to stop?' }).getByRole('radio').first().check();
@@ -80,12 +81,11 @@ test('players are listed in the order they were ticked in, and the last ones sit
     await page.getByRole('button', { name: 'Add', exact: true }).click();
   }
   const ticked = ['Ivan', 'Ben', 'Hana', 'Asha', 'Gopal', 'Chen', 'Farah', 'Divya'];
-  await page.getByRole('button', { name: "Start tonight's session" }).click();
   for (const n of ticked) await page.getByRole('checkbox', { name: `${n} is here` }).check();
-  const shown = (await page.locator('main li button.name').allInnerTexts()).map((t) => t.trim());
+  const shown = (await page.locator('main li .name').allInnerTexts()).map((t) => t.trim());
   expect(shown).toEqual([...ticked, 'Eli']);
 
   await page.getByRole('checkbox', { name: 'Eli is here' }).check();
-  await page.getByRole('button', { name: 'Make round 1' }).click();
-  await expect(page.locator('.chips')).toHaveText('Eli');
+  await page.getByRole('button', { name: /Make round 1/ }).click();
+  await expect(page.getByLabel('Sitting out')).toHaveText('Sitting out: Eli');
 });

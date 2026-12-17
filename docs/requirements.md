@@ -15,15 +15,15 @@ PairPlay (“Fair play, every pair.”) is a web app that makes fair doubles pai
 
 All courts start and finish each round together. The steps are:
 
-1. The organiser starts a session and enters the number of courts.
+1. The organiser (one of the players, on their own phone) opens the app. Ticking the first player starts tonight’s session; the court count starts at the usual number and can be changed in the header.
 2. The organiser picks players from the saved list (points carry over, so names are kept) or adds new names.
 3. The organiser ticks players as they arrive. The app keeps this tick-in order, and the Players list shows players in that order (never alphabetical).
-4. Players who want a break can be marked “sit out next round” (volunteer): tap the player’s name on the Players screen, then Sit out next round.
+4. Players who want a break can be marked “sit out next round” (volunteer): one tap on the Sit button on that player’s row.
 5. The organiser taps **Make round**. The app picks who sits out, then fills each court with two pairs.
 6. Before any result is entered, the organiser can tap **Reshuffle** if something looks wrong.
 7. After the games, the organiser taps the winning pair on each court.
 8. Repeat from step 5 until the night ends. Players can join or leave between rounds.
-9. The organiser taps End session, shown at the top of the Players screen during a session. Its rounds, results and points are saved.
+9. The organiser taps End session, shown at the top of the Tonight screen. If a backup is due, the app offers to save one, then shows the Points screen. Its rounds, results and points are saved.
 
 ## Pairing rules
 
@@ -125,3 +125,5 @@ Decided (Girish, 17 Dec 2026):
 8. **Starting points:** not needed. Totals start at 0.
 9. **Players list order:** tick-in order, no alphabetical sorting. Players not here yet show in the order they were added.
 10. **End session:** shown prominently at the top of the Players screen.
+
+11) **Look and feel (UX review, 17 Dec 2026):** navy and yellow colours, the phone’s own font (nothing to download), no backup banner during play, arrival numbers instead of “On time”, rename and hide in Settings.

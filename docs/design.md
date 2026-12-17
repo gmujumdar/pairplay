@@ -32,12 +32,12 @@ The rules are kept apart from the screens, so they can be tested on their own.
 
 ## Screens
 
-Five screens; four are on a bottom tab bar (Players, Round, Points, Settings) and Swap opens from a court. Mock-ups: [PairPlay screens](https://claude.ai/artifact/24pRwbKLc2DEpKncefdgmb).
+Five screens; four are on a bottom tab bar (Tonight, Round, Points, Settings) and Swap opens from a court. Mock-ups: [PairPlay screens](https://claude.ai/artifact/24pRwbKLc2DEpKncefdgmb).
 
 | Screen | Shows | Organiser can |
 | --- | --- | --- |
-| Players | End session button at the top (during a session); court count; saved roster with a tick box, listed in tick-in order (players not here yet in the order added, never alphabetical), and a tag (On time, Late, Sits next, Not here, Left) | Change courts; add, rename or hide a player; tick arrivals; tap a name to mark “sit next round” or “left”; make the next round |
-| Round | Each court with its two pairs; who is sitting out | Tap the winning pair; mark “no result”; fix a result; reshuffle (before any result); swap a player; make the next round |
+| Players | Tonight screen: compact header with End session and court −/+; “Here” list in tick-in order with an arrival number and a Sit button; “Not here” list in the order added; Add player at the bottom; Make round button showing how many play and sit | Tick arrivals (the first tick starts the session); tap Sit; untick to mark as left; add a player; change courts; make the next round |
+| Round | Who is sitting out, at the top; each court as a compact card with its two pairs and a ⋯ menu | Tap the winning pair; mark “no result”; fix a result; reshuffle (before any result); swap a player; make the next round |
 | Swap a player | The four players on that court, and the players sitting out | Pick who stops and who comes in |
 | Points | Each player’s games played tonight, points tonight and running total, highest first (all-time games played on tablet and laptop widths) | See the date of the last backup |
 
@@ -52,7 +52,7 @@ Five screens; four are on a bottom tab bar (Players, Round, Points, Settings) an
 | Backup reminder | after 14 days |
 | Save backup file / Restore | buttons |
 
-All buttons are at least 48 px tall. Text is at least 14 px, with high contrast for use in a bright hall.
+Look: navy (#14213D) for text and structure, yellow (#FFC400) only for the main action on each screen, orange only for sitting out, red only for losses and errors. The phone’s own font, nothing downloaded; 26 px titles, 18–19 px names, 13–14 px labels. Settings also holds the roster (rename, hide). Main buttons are at least 48 px tall. Text is at least 14 px, with high contrast for use in a bright hall.
 
 ## Data model
 
@@ -101,7 +101,7 @@ All data stays on the one device, in the browser’s IndexedDB storage.
 
 - **Saving:** the whole store is saved after every change, so closing or refreshing the app loses nothing.
 - **Keeping data safe:** on first open, the app asks the browser to keep its storage permanently (`navigator.storage.persist`). On iPhone, adding the app to the home screen does the same job.
-- **Backup:** “Save backup file” downloads one file, named like `pairplay-backup-2026-12-17.json`. “Restore” loads such a file and replaces all data after a confirm step. The Points screen shows the date of the last backup, and a reminder appears on the Players screen if it is over 14 days old.
+- **Backup:** “Save backup file” downloads one file, named like `pairplay-backup-2026-12-17.json`. “Restore” loads such a file and replaces all data after a confirm step. The Points screen shows the date of the last backup. When a backup is over 14 days old, a dot shows on the Settings tab and End session offers to save one. No banner during play.
 - **Offline:** the service worker stores the app’s files on first visit. After that the app opens with no signal. A new version loads quietly the next time the app opens with signal.
 - **Format version:** each saved file carries a version number, so later app versions can still read old backups.
 

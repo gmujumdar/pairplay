@@ -54,6 +54,9 @@ export function RoundScreen(props: ScreenProps) {
     if (run((s) => makeRound(s, rng()))) setViewing(null);
   };
 
+  const sittingOut = round.sittingOut.filter((x) => !onCourt.has(x.player));
+  const allDone = round.games.every((g) => g.winner !== null);
+
   return (
     <>
       <header class="bar">
@@ -63,7 +66,7 @@ export function RoundScreen(props: ScreenProps) {
           </button>
           <div>
             <h1>Round {round.number}</h1>
-            <p class="sub">{isLast ? 'Tap the winning pair on each ' + placeWord(state.settings.sport) : `Earlier round. Results can still be fixed.`}</p>
+            <p class="sub">{isLast ? (allDone ? 'All results in' : 'Tap the winning pair') : 'Earlier round. Results can still be fixed.'}</p>
           </div>
           <button type="button" class="nav" aria-label="Next round" disabled={isLast} onClick={() => setViewing(shown + 1 >= total ? null : shown + 1)}>
             ›
@@ -71,60 +74,51 @@ export function RoundScreen(props: ScreenProps) {
         </div>
       </header>
       <main class="screen">
+        {sittingOut.length > 0 && (
+          <p class="sitting" role="note" aria-label="Sitting out">
+            <b>Sitting out:</b>{' '}
+            {sittingOut.map((x) => name(x.player) + (x.volunteered ? ' (asked)' : '')).join(', ')}
+          </p>
+        )}
         {round.games.map((g) => (
-          <section class="card court" key={g.court} aria-label={`${place} ${g.court}`}>
-            <div class="court-head">
-              <h2>
-                {place} {g.court}
-              </h2>
-              {g.winner !== null ? (
-                <span class="saved">{g.winner === 'none' ? 'No result' : 'Result saved'}</span>
-              ) : (
-                canSwap && (
-                  <button type="button" class="link swap" onClick={() => setSwapping(g.court)}>
-                    Swap a player
-                  </button>
-                )
-              )}
+          <section class={`card court${g.winner !== null ? ' done' : ''}`} key={g.court} aria-label={`${place} ${g.court}`}>
+            <div class="court-no">
+              <span class="court-word">{place}</span>
+              <span class="court-num">{g.court}</span>
             </div>
-            <PairButton game={g} side="A" label={`${name(g.pairA[0])} & ${name(g.pairA[1])}`} onPick={() => pick(g, 'A')} />
-            <span class="vs">vs</span>
-            <PairButton game={g} side="B" label={`${name(g.pairB[0])} & ${name(g.pairB[1])}`} onPick={() => pick(g, 'B')} />
-            {g.swaps.map((x, i) => (
-              <p class="hint" key={i}>
-                {name(x.in)} came in for {name(x.out)}
-              </p>
-            ))}
-            <button type="button" class="link small" aria-pressed={g.winner === 'none'} onClick={() => pick(g, 'none')}>
-              {g.winner === 'none' ? 'Undo "no result"' : 'No result'}
-            </button>
-          </section>
-        ))}
-        {round.sittingOut.some((x) => !onCourt.has(x.player)) && (
-          <section>
-            <h2 class="section-title">Sitting out ({round.sittingOut.filter((x) => !onCourt.has(x.player)).length})</h2>
-            <div class="chips">
-              {round.sittingOut.filter((x) => !onCourt.has(x.player)).map((s) => (
-                <span class="tag sit" key={s.player}>
-                  {name(s.player)}
-                  {s.volunteered ? ' · volunteer' : ''}
-                </span>
+            <div class="court-body">
+              <PairButton game={g} side="A" label={`${name(g.pairA[0])} & ${name(g.pairA[1])}`} onPick={() => pick(g, 'A')} />
+              <PairButton game={g} side="B" label={`${name(g.pairB[0])} & ${name(g.pairB[1])}`} onPick={() => pick(g, 'B')} />
+              {g.winner === 'none' && <p class="hint">No result: 0 points for all four</p>}
+              {g.swaps.map((x, i) => (
+                <p class="hint" key={i}>
+                  {name(x.in)} came in for {name(x.out)}
+                </p>
               ))}
             </div>
+            <details class="menu">
+              <summary aria-label={`More for ${place} ${g.court}`}>⋯</summary>
+              <div class="menu-items">
+                <button type="button" aria-pressed={g.winner === 'none'} onClick={() => pick(g, 'none')}>
+                  {g.winner === 'none' ? 'Undo "no result"' : 'No result'}
+                </button>
+                {g.winner === null && canSwap && (
+                  <button type="button" onClick={() => setSwapping(g.court)}>
+                    Swap a player
+                  </button>
+                )}
+              </div>
+            </details>
           </section>
-        )}
+        ))}
       </main>
       {isLast ? (
         <div class="actions">
-          <button
-            type="button"
-            class="secondary"
-            disabled={locked}
-            title={locked ? 'Locked once a result is saved' : undefined}
-            onClick={() => run((s) => reshuffle(s, rng()))}
-          >
-            Reshuffle
-          </button>
+          {!locked && (
+            <button type="button" class="secondary" onClick={() => run((s) => reshuffle(s, rng()))}>
+              Reshuffle
+            </button>
+          )}
           <button type="button" class="primary grow" onClick={next}>
             Make round {total + 1}
           </button>

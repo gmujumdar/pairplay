@@ -1,0 +1,72 @@
+import type { PlayerId, Round } from '../rules';
+
+export interface Player {
+  id: PlayerId;
+  name: string;
+  /** Hidden players stay in the data (and keep their points) but leave the list. */
+  hidden: boolean;
+  /** Points from before the app was used. */
+  startPoints: number;
+}
+
+export interface Attendance {
+  playerId: PlayerId;
+  arrivedAt: string;
+  /** Arrived before round 1 was made. */
+  onTime: boolean;
+  /** Set when the player leaves; cleared if they come back. */
+  leftAt: string | null;
+  sitCount: number;
+  /** Asked to sit out the next round. */
+  wantsToSit: boolean;
+}
+
+export interface Session {
+  id: string;
+  /** Date in the app's time zone, YYYY-MM-DD. */
+  date: string;
+  startedAt: string;
+  courts: number;
+  attendance: Attendance[];
+  rounds: Round[];
+  ended: boolean;
+}
+
+export type Sport = 'badminton' | 'tennis' | 'pickleball' | 'padel' | 'table-tennis';
+
+export interface Settings {
+  sport: Sport;
+  timeZone: string;
+  hour12: boolean;
+  winPoints: number;
+  lossPoints: number;
+  usualCourts: number;
+  backupReminderDays: number;
+}
+
+export interface AppState {
+  /** Bumped when the saved shape changes, so old backups can still be read. */
+  format: 1;
+  players: Player[];
+  sessions: Session[];
+  currentSessionId: string | null;
+  settings: Settings;
+}
+
+export const defaultSettings: Settings = {
+  sport: 'badminton',
+  timeZone: 'Asia/Kolkata',
+  hour12: true,
+  winPoints: 50,
+  lossPoints: -50,
+  usualCourts: 2,
+  backupReminderDays: 14,
+};
+
+export const emptyState = (): AppState => ({
+  format: 1,
+  players: [],
+  sessions: [],
+  currentSessionId: null,
+  settings: { ...defaultSettings },
+});

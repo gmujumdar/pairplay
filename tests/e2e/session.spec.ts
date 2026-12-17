@@ -72,3 +72,20 @@ test('swap a player, see points, and use settings', async ({ page }, info) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('players are listed in the order they were ticked in, and the last ones sit out round 1', async ({ page }) => {
+  await page.goto('./');
+  for (const n of names) {
+    await page.getByLabel('New player name').fill(n);
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+  }
+  const ticked = ['Ivan', 'Ben', 'Hana', 'Asha', 'Gopal', 'Chen', 'Farah', 'Divya'];
+  await page.getByRole('button', { name: "Start tonight's session" }).click();
+  for (const n of ticked) await page.getByRole('checkbox', { name: `${n} is here` }).check();
+  const shown = (await page.locator('main li button.name').allInnerTexts()).map((t) => t.trim());
+  expect(shown).toEqual([...ticked, 'Eli']);
+
+  await page.getByRole('checkbox', { name: 'Eli is here' }).check();
+  await page.getByRole('button', { name: 'Make round 1' }).click();
+  await expect(page.locator('.chips')).toHaveText('Eli');
+});

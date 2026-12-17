@@ -101,12 +101,28 @@ describe('sit-outs', () => {
       const r1b = pickSitOuts(base({ roundNumber: 1, players: names(11), rng: makeRng(seed) }));
       expect(r1b.sittingOut.map((s) => s.player)).toEqual(['p11', 'p10', 'p9']);
     }
-    let lastSatInRound2 = 0;
-    for (let seed = 1; seed <= 30; seed++) {
-      const r2 = pickSitOuts(base({ roundNumber: 2, rng: makeRng(seed) }));
-      if (r2.sittingOut[0].player === 'p9') lastSatInRound2++;
+  });
+
+  it('every round, the sit-out order runs from the last arrival back to the first, then repeats', () => {
+    // 10 players, 2 courts: 2 sit each round.
+    const players = names(10);
+    let sitCounts: Record<string, number> = {};
+    let satLast: string[] = [];
+    const sat: string[][] = [];
+    for (let round = 1; round <= 6; round++) {
+      const r = pickSitOuts(base({ players, roundNumber: round, sitCounts, satLastRound: satLast }));
+      sat.push(r.sittingOut.map((x) => x.player));
+      sitCounts = addSitOuts(sitCounts, r.sittingOut);
+      satLast = r.sittingOut.map((x) => x.player);
     }
-    expect(lastSatInRound2).toBeLessThan(30);
+    expect(sat).toEqual([
+      ['p10', 'p9'],
+      ['p8', 'p7'],
+      ['p6', 'p5'],
+      ['p4', 'p3'],
+      ['p2', 'p1'],
+      ['p10', 'p9'],
+    ]);
   });
 
   it('volunteers come before the last arrivals in round 1', () => {

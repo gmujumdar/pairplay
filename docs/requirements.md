@@ -42,8 +42,8 @@ Nobody sits out twice until every present player has sat out once. Then the coun
 
 - **How many sit:** players present minus 4 for each court used. Example: 14 players, 2 courts means 8 play and 6 sit.
 - **Volunteers first:** players marked “sit out next round” fill the sit-out spots first. Volunteering counts as their sit turn, the same as being picked.
-- **Then random:** remaining spots go to players picked at random from those who have sat out the fewest times.
-- **First round only:** first come, first play. After volunteers, the players ticked in last sit out. From round 2 the fewest-sits rule above applies.
+- **Then by turn:** remaining spots go to those who have sat out the fewest times; among them, whoever arrived last sits first. So every round the sit-out order runs from the last arrival back to the first, then starts again.
+- **Round 1:** first come, first play: the players ticked in last sit out. The same last-to-first order continues in every later round.
 - **No back-to-back sits** unless the player volunteered.
 
 ## Results and points
@@ -127,3 +127,5 @@ Decided (Girish, 17 Dec 2026):
 10. **End session:** shown prominently at the top of the Players screen.
 
 11) **Look and feel (UX review, 17 Dec 2026):** navy and yellow colours, the phone’s own font (nothing to download), no backup banner during play, arrival numbers instead of “On time”, rename and hide in Settings.
+
+12. **Sit-out order in all rounds:** whoever came last sits out first, and the sequence continues back to the first arrival, then repeats (no random pick).

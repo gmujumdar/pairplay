@@ -26,9 +26,9 @@ export function RoundScreen(props: ScreenProps) {
         </header>
         <main class="screen">
           <section class="card empty">
-            <p>{session ? 'Tick in the players who are here, then make round 1.' : 'Start a session on the Players screen.'}</p>
+            <p>{session ? 'Tick in the players who are here, then make round 1.' : 'Tick in the players who are here on the Tonight screen.'}</p>
             <button type="button" class="primary" onClick={() => goTo('players')}>
-              Go to Players
+              Go to Tonight
             </button>
           </section>
         </main>

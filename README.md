@@ -9,9 +9,16 @@
 
 ## Status
 
-Build step 3 of 5: Players, Round, Swap, Points and Settings screens, with backup and restore. Live at https://gmujumdar.github.io/pairplay/ after each merge to `main`.
+Build step 3 of 5 done: Players, Round, Swap, Points and Settings screens, with backup and restore. Round 1 is first come, first play. Live at https://gmujumdar.github.io/pairplay/ after each merge to `main`.
 
 Coming next: offline and home screen install, tablet and laptop layouts (step 4); polish (step 5).
+
+## Docs
+
+- [Requirements](docs/requirements.md): what the app does and the decisions behind it
+- [Design](docs/design.md): stack, screens, data model, sit-out and pairing logic, build plan
+
+These are copies of the shared Claude docs, updated when decisions change.
 
 ## Commands
 

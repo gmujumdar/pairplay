@@ -77,7 +77,7 @@ Runs first each round, before pairing.
 3. **Volunteers first:** players marked “sit next” fill the spots. If there are more volunteers than spots, those with the lowest sit-out count sit.
 4. **Round 1:** no special rule needed: the arrival tie-break below already makes the last to arrive sit first.
 5. **Then by fairness:** the remaining spots go to players with the lowest sit-out count, and among equals the latest arrival first (no random pick). A player who sat last round is skipped unless there is no other choice.
-6. **Update counts:** each player who sits gets +1 to their sit-out count. A player joining after round 1 starts with a count equal to the lowest count among players already there, plus 1 (so they count as having sat once and play straight away).
+6. **Update counts:** each player who sits gets +1 to their sit-out count. A player joining after round 1 starts with a count equal to the lowest count among players already there; as the latest arrival they are first in line to sit.
 
 ## Pairing logic
 

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/app';
 import { memoryStorage } from '../../src/storage/storage';
@@ -67,5 +67,20 @@ describe('Players and Round screens', () => {
     render(<App storage={storage} now={clock} seed={() => 1} />);
     expect(await screen.findByText('Asha')).toBeTruthy();
     expect(screen.getByRole('heading', { name: "Tonight's session" })).toBeTruthy();
+  });
+});
+
+describe('End session', () => {
+  it('is shown at the top while a session runs, and asks before ending', async () => {
+    const storage = await startWith(['Asha', 'Ben', 'Chen', 'Divya']);
+    const confirm = vi.fn(() => true);
+    vi.stubGlobal('confirm', confirm);
+    const banner = screen.getByRole('banner');
+    fireEvent.click(within(banner).getByRole('button', { name: 'End session' }));
+    expect(confirm).toHaveBeenCalled();
+    await waitFor(() => expect(storage.saved.sessions[0].ended).toBe(true));
+    expect(screen.getByRole('button', { name: "Start tonight's session" })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'End session' })).toBeNull();
+    vi.unstubAllGlobals();
   });
 });

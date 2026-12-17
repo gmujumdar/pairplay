@@ -112,3 +112,55 @@ button:disabled { cursor: default; }
   .screen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bar { padding-left: max(16px, calc((100% - 1100px) / 2 + 16px)); padding-right: max(16px, calc((100% - 1100px) / 2 + 16px)); }
 }
+
+/* Step 3: swap, points, settings */
+.screen.single { display: flex; max-width: 720px; }
+.link.swap { align-self: center; padding: 0; font-weight: 600; }
+.link.inline { min-height: 0; padding: 0; font-size: 14px; }
+.choices { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.choices legend { font-size: 17px; font-weight: 700; margin-bottom: 10px; padding: 0; }
+.choice { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--field); background: #fff; font-size: 17px; }
+.choice.picked { border: 2px solid var(--green); background: var(--green-tint); }
+.choice input, .check input { width: 22px; height: 22px; accent-color: var(--green); }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; }
+.note { margin: 0; padding: 12px; border-radius: 8px; background: var(--sit-bg); color: #6b3a00; font-size: 15px; line-height: 1.4; }
+.primary:disabled { background: var(--field); color: var(--muted); }
+
+.table-box { overflow-x: auto; }
+.points { width: 100%; border-collapse: collapse; }
+.points th { height: 40px; padding: 0 8px; font-size: 13px; color: var(--muted); text-align: right; border-bottom: 1px solid var(--line); }
+.points td { height: 44px; padding: 0 8px; font-size: 16px; text-align: right; border-bottom: 1px solid var(--line-soft); }
+.points tr:last-child td { border-bottom: 0; }
+.points .left { text-align: left; font-size: 17px; }
+.points .rank { width: 20px; padding-left: 12px; color: var(--muted); text-align: left; font-size: 15px; }
+.points .total { font-weight: 700; font-size: 17px; padding-right: 12px; }
+.points th:last-child { padding-right: 12px; }
+.points .up { color: var(--green); }
+.points .down { color: var(--red); }
+.points .wide { display: none; }
+
+.group { display: flex; flex-direction: column; gap: 6px; }
+.group .section-title { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 14px; font-size: 16px; }
+.setting + .setting { border-top: 1px solid var(--line-soft); }
+.setting label .hint, .setting .hint { display: block; font-size: 13px; }
+.setting select { height: 44px; border: 1px solid var(--field); border-radius: 8px; padding: 0 8px; background: #fff; font-size: 15px; }
+.num { width: 72px; height: 44px; border: 1px solid var(--field); border-radius: 8px; text-align: center; font-size: 16px; }
+.segmented { display: flex; border: 1px solid var(--field); border-radius: 8px; overflow: hidden; }
+.segmented button { min-height: 44px; padding: 0 12px; border: 0; background: #fff; font-size: 15px; }
+.segmented button[aria-pressed='true'] { background: var(--green); color: #fff; font-weight: 600; }
+.buttons { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line-soft); }
+.buttons .grow { flex: 1; }
+.file { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 8px; cursor: pointer; }
+.file:focus-within { outline: 3px solid #2f7bd6; outline-offset: 2px; }
+.pad { padding: 0 14px 12px; }
+.about { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.reminder { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 8px; background: var(--sit-bg); color: #6b3a00; font-size: 15px; }
+.reminder .link { color: #6b3a00; align-self: center; font-weight: 600; }
+.start-points { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
+.start-points input { width: 88px; height: 44px; border: 1px solid var(--field); border-radius: 8px; text-align: center; font-size: 16px; }
+
+@media (min-width: 600px) {
+  .points .wide { display: table-cell; }
+  .screen.single { display: flex; }
+}

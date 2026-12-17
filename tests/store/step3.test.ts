@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest';
+import { makeRng } from '../../src/rules';
+import {
+  addPlayer,
+  availableToSwapIn,
+  backupDue,
+  currentSession,
+  endSession,
+  makeRound,
+  markBackedUp,
+  pointsTable,
+  setStartPoints,
+  setWinner,
+  startSession,
+  swapInGame,
+  toggleHere,
+  updateSettings,
+  UserError,
+} from '../../src/store/actions';
+import { isoWithOffset, makeBackup, readBackup, BackupError } from '../../src/storage/backup';
+import { emptyState, type AppState } from '../../src/store/types';
+
+const T = (hhmm: string, day = '17') => new Date(`2026-12-${day}T${hhmm}:00+05:30`);
+
+function session(n: number, seed = 1): AppState {
+  let s = emptyState();
+  for (let i = 1; i <= n; i++) s = addPlayer(s, `Player ${i}`, `p${i}`);
+  s = startSession(s, 's1', T('19:00'));
+  for (let i = 1; i <= n; i++) s = toggleHere(s, `p${i}`, T('19:05'));
+  return makeRound(s, makeRng(seed));
+}
+
+describe('swap a player', () => {
+  it('brings in a player who is sitting out and can mark the other as left', () => {
+    let s = session(9);
+    const round = currentSession(s)!.rounds[0];
+    const sitter = round.sittingOut[0].player;
+    const out = round.games[1].pairA[0];
+    expect(availableToSwapIn(round)).toEqual([sitter]);
+    s = swapInGame(s, 1, 2, out, sitter, true, T('19:30'));
+    const after = currentSession(s)!;
+    expect(after.rounds[0].games[1].pairA[0]).toBe(sitter);
+    expect(availableToSwapIn(after.rounds[0])).toEqual([]);
+    expect(after.attendance.find((a) => a.playerId === out)!.leftAt).not.toBeNull();
+    // The swapped-in player's sit-out still counts.
+    expect(after.attendance.find((a) => a.playerId === sitter)!.sitCount).toBe(1);
+  });
+
+  it('refuses players who are not sitting out, and games with a result', () => {
+    let s = session(9);
+    const round = currentSession(s)!.rounds[0];
+    const onCourt = round.games[0].pairA[0];
+    expect(() => swapInGame(s, 1, 2, round.games[1].pairA[0], onCourt, false, T('19:30'))).toThrow(UserError);
+    s = setWinner(s, 1, 2, 'A');
+    expect(() => swapInGame(s, 1, 2, round.games[1].pairA[0], round.sittingOut[0].player, false, T('19:30'))).toThrow(/Clear the result/);
+  });
+});
+
+describe('points table', () => {
+  it('shows tonight and all-time, highest total first, and carries over between sessions', () => {
+    let s = session(8);
+    s = setStartPoints(s, 'p8', 500);
+    s = setWinner(s, 1, 1, 'A');
+    s = setWinner(s, 1, 2, 'none');
+    const g = currentSession(s)!.rounds[0].games[0];
+    let table = pointsTable(s);
+    expect(table[0].player.id).toBe('p8');
+    const winner = table.find((r) => r.player.id === g.pairA[0])!;
+    expect(winner.tonight).toEqual({ points: 50, played: 1, won: 1, lost: 0 });
+    const court2 = currentSession(s)!.rounds[0].games[1].pairA[0];
+    expect(table.find((r) => r.player.id === court2)!.tonight.played).toBe(1);
+
+    s = endSession(s);
+    s = startSession(s, 's2', T('19:00', '18'));
+    table = pointsTable(s);
+    const again = table.find((r) => r.player.id === g.pairA[0])!;
+    expect(again.tonight.points).toBe(0);
+    expect(again.allTime.points).toBe(50);
+    expect(again.allTime.played).toBe(1);
+  });
+});
+
+describe('settings', () => {
+  it('validates values', () => {
+    const s = emptyState();
+    expect(updateSettings(s, { winPoints: 100 }).settings.winPoints).toBe(100);
+    expect(() => updateSettings(s, { winPoints: 1.5 })).toThrow(UserError);
+    expect(() => updateSettings(s, { usualCourts: 0 })).toThrow(UserError);
+    expect(() => updateSettings(s, { timeZone: 'Mars/Base' })).toThrow(UserError);
+  });
+
+  it('a new win value applies to new rounds only', () => {
+    let s = session(8);
+    s = setWinner(s, 1, 1, 'A');
+    s = updateSettings(s, { winPoints: 100, lossPoints: 0 });
+    s = makeRound(s, makeRng(2));
+    s = setWinner(s, 2, 1, 'A');
+    const games = currentSession(s)!.rounds.flatMap((r) => r.games);
+    expect(games[0].winPoints).toBe(50);
+    expect(games[2].winPoints).toBe(100);
+  });
+});
+
+describe('backup', () => {
+  it('writes times with the India offset', () => {
+    expect(isoWithOffset(new Date('2026-12-17T15:10:00Z'), 'Asia/Kolkata')).toBe('2026-12-17T20:40:00+05:30');
+    expect(isoWithOffset(new Date('2026-12-17T15:10:00Z'), 'UTC')).toBe('2026-12-17T15:10:00+00:00');
+  });
+
+  it('round-trips through a file', () => {
+    let s = session(9);
+    s = setWinner(s, 1, 1, 'B');
+    const { name, text } = makeBackup(s, T('22:00'));
+    expect(name).toBe('pairplay-backup-2026-12-17.json');
+    const back = readBackup(text);
+    expect(back.players).toEqual(s.players);
+    expect(back.sessions).toEqual(s.sessions);
+    expect(back.lastBackupAt).not.toBeNull();
+  });
+
+  it('refuses files that are not backups', () => {
+    expect(() => readBackup('not json')).toThrow(BackupError);
+    expect(() => readBackup('{"hello":1}')).toThrow(/not a PairPlay backup/);
+    expect(() => readBackup('{"app":"pairplay","format":9,"data":{}}')).toThrow(/newer version/);
+  });
+
+  it('reminds when the last backup is too old', () => {
+    let s = session(8);
+    expect(backupDue(s, T('22:00'))).toBe(true);
+    s = markBackedUp(s, T('22:00'));
+    expect(backupDue(s, T('22:00', '30'))).toBe(false);
+    expect(backupDue(s, new Date('2027-01-05T12:00:00+05:30'))).toBe(true);
+  });
+});

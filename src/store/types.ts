@@ -51,6 +51,8 @@ export interface AppState {
   sessions: Session[];
   currentSessionId: string | null;
   settings: Settings;
+  /** When a backup file was last saved, or null if never. */
+  lastBackupAt: string | null;
 }
 
 export const defaultSettings: Settings = {
@@ -69,4 +71,5 @@ export const emptyState = (): AppState => ({
   sessions: [],
   currentSessionId: null,
   settings: { ...defaultSettings },
+  lastBackupAt: null,
 });

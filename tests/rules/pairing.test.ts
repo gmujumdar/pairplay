@@ -91,7 +91,6 @@ describe('reshuffle', () => {
       previousRounds: [],
       sitCounts: {},
       volunteers: [],
-      late: [],
       winPoints: 50,
       lossPoints: -50,
       rng: makeRng(5),

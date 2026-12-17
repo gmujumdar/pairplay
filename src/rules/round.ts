@@ -4,12 +4,12 @@ import type { Rng } from './random';
 import type { PlayerId, Round } from './types';
 
 export interface PlanRoundInput {
+  /** In arrival order, first arrival first. */
   players: PlayerId[];
   courts: number;
   previousRounds: Round[];
   sitCounts: Record<PlayerId, number>;
   volunteers: PlayerId[];
-  late: PlayerId[];
   winPoints: number;
   lossPoints: number;
   rng: Rng;
@@ -32,7 +32,6 @@ export function planRound(input: PlanRoundInput): PlannedRound {
     roundNumber,
     sitCounts: input.sitCounts,
     volunteers: input.volunteers,
-    late: input.late,
     satLastRound: last ? last.sittingOut.map((s) => s.player) : [],
     rng: input.rng,
   });

@@ -7,6 +7,7 @@ import {
   endSession,
   lastRound,
   makeRound,
+  presentPlayers,
   renamePlayer,
   setCourts,
   setHidden,
@@ -44,14 +45,15 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
   const nextRound = session ? (lastRound(session)?.number ?? 0) + 1 : 1;
   const hiddenCount = state.players.filter((p) => p.hidden).length;
 
-  // Here first, then left, then not here; alphabetical within each.
+  // Here first, in the order they arrived; then left; then not here, alphabetical.
+  const order = new Map(session ? presentPlayers(session).map((a, i) => [a.playerId, i]) : []);
   const rank = (p: Player) => {
     const a = att(p.id);
     return !a ? 2 : a.leftAt ? 1 : 0;
   };
   const listed = state.players
     .filter((p) => showHidden || !p.hidden)
-    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+    .sort((a, b) => rank(a) - rank(b) || (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0) || a.name.localeCompare(b.name));
 
   const end = () => {
     const missing = session ? session.rounds.flatMap((r) => r.games).filter((g) => g.winner === null).length : 0;

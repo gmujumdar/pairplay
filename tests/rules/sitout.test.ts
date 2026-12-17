@@ -17,7 +17,6 @@ const base = (over: Partial<SitOutInput>): SitOutInput => ({
   roundNumber: 2,
   sitCounts: {},
   volunteers: [],
-  late: [],
   satLastRound: [],
   rng: makeRng(1),
   ...over,
@@ -95,21 +94,23 @@ describe('sit-outs', () => {
     expect(result.sittingOut[0].player).not.toBe('ghost');
   });
 
-  it('sits late arrivals first, in round 1 only', () => {
+  it('in round 1, the last to arrive sit out (players are in arrival order)', () => {
     for (let seed = 1; seed <= 10; seed++) {
-      const r1 = pickSitOuts(base({ roundNumber: 1, late: ['p9'], rng: makeRng(seed) }));
+      const r1 = pickSitOuts(base({ roundNumber: 1, rng: makeRng(seed) }));
       expect(r1.sittingOut).toEqual([{ player: 'p9', volunteered: false }]);
+      const r1b = pickSitOuts(base({ roundNumber: 1, players: names(11), rng: makeRng(seed) }));
+      expect(r1b.sittingOut.map((s) => s.player)).toEqual(['p11', 'p10', 'p9']);
     }
-    let lateSatInRound2 = 0;
+    let lastSatInRound2 = 0;
     for (let seed = 1; seed <= 30; seed++) {
-      const r2 = pickSitOuts(base({ roundNumber: 2, late: ['p9'], rng: makeRng(seed) }));
-      if (r2.sittingOut[0].player === 'p9') lateSatInRound2++;
+      const r2 = pickSitOuts(base({ roundNumber: 2, rng: makeRng(seed) }));
+      if (r2.sittingOut[0].player === 'p9') lastSatInRound2++;
     }
-    expect(lateSatInRound2).toBeLessThan(30);
+    expect(lastSatInRound2).toBeLessThan(30);
   });
 
-  it('volunteers come before late arrivals in round 1', () => {
-    const r1 = pickSitOuts(base({ roundNumber: 1, late: ['p9'], volunteers: ['p1'] }));
+  it('volunteers come before the last arrivals in round 1', () => {
+    const r1 = pickSitOuts(base({ roundNumber: 1, volunteers: ['p1'] }));
     expect(r1.sittingOut.map((s) => s.player)).toEqual(['p1']);
   });
 
@@ -125,7 +126,6 @@ describe('sit-outs', () => {
         previousRounds: [],
         sitCounts: { ...sitCounts, new: newcomerCount },
         volunteers: [],
-        late: [],
         winPoints: 50,
         lossPoints: -50,
         rng: makeRng(seed),

@@ -92,8 +92,13 @@ export function setCourts(state: AppState, courts: number): AppState {
 }
 
 /** Players here now (ticked in and not gone). */
+/** Players here now, in the order they were ticked in (first arrival first). */
 export function presentPlayers(session: Session): Attendance[] {
-  return session.attendance.filter((a) => a.leftAt === null);
+  return session.attendance
+    .map((a, i) => ({ a, i }))
+    .filter(({ a }) => a.leftAt === null)
+    .sort((x, y) => (x.a.arrivedAt < y.a.arrivedAt ? -1 : x.a.arrivedAt > y.a.arrivedAt ? 1 : x.i - y.i))
+    .map(({ a }) => a);
 }
 
 /**
@@ -166,7 +171,7 @@ export function makeRound(state: AppState, rng: Rng): AppState {
   return updateSession(state, (s) => {
     const here = presentPlayers(s);
     if (here.length < 4) throw new UserError(`At least 4 players are needed. ${here.length} ticked in.`);
-    // The first round is made from the players ticked in so far; everyone ticked before it is on time.
+    // Players go in arrival order: in round 1 the first to arrive play and the last sit out.
     const sitCounts = Object.fromEntries(here.map((a) => [a.playerId, a.sitCount]));
     const planned = planRound({
       players: here.map((a) => a.playerId),
@@ -174,7 +179,6 @@ export function makeRound(state: AppState, rng: Rng): AppState {
       previousRounds: s.rounds,
       sitCounts,
       volunteers: here.filter((a) => a.wantsToSit).map((a) => a.playerId),
-      late: here.filter((a) => !a.onTime).map((a) => a.playerId),
       winPoints: state.settings.winPoints,
       lossPoints: state.settings.lossPoints,
       rng,

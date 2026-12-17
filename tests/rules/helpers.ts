@@ -2,7 +2,7 @@ import { planRound, makeRng, type PlayerId, type Round } from '../../src/rules';
 
 export const names = (n: number): PlayerId[] => Array.from({ length: n }, (_, i) => `p${i + 1}`);
 
-/** Plays a whole session with no volunteers or late arrivals and returns every round. */
+/** Plays a whole session with no volunteers and returns every round. */
 export function playSession(players: PlayerId[], courts: number, rounds: number, seed: number) {
   const rng = makeRng(seed);
   let previous: Round[] = [];
@@ -15,7 +15,6 @@ export function playSession(players: PlayerId[], courts: number, rounds: number,
       previousRounds: previous,
       sitCounts,
       volunteers: [],
-      late: [],
       winPoints: 50,
       lossPoints: -50,
       rng,

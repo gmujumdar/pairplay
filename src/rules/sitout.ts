@@ -16,7 +16,7 @@ export function courtsUsed(playerCount: number, courts: number): number {
 }
 
 export interface SitOutInput {
-  /** Players present and not marked as left. */
+  /** Players present and not marked as left, in the order they arrived (first arrival first). */
   players: PlayerId[];
   courts: number;
   /** 1 for the first round of the session. */
@@ -25,8 +25,6 @@ export interface SitOutInput {
   sitCounts: Record<PlayerId, number>;
   /** Players who asked to sit out next round. */
   volunteers: PlayerId[];
-  /** Players who arrived late (after round 1 was made). Only used in round 1. */
-  late: PlayerId[];
   /** Players who sat out the previous round. */
   satLastRound: PlayerId[];
   rng: Rng;
@@ -40,8 +38,8 @@ export interface SitOutResult {
 
 /**
  * Picks who sits out this round.
- * Order: volunteers, then (round 1 only) late arrivals, then players who have sat the fewest
- * times, avoiding anyone who sat last round. Ties are broken at random.
+ * Order: volunteers, then (round 1 only) the last players to arrive, then players who have sat
+ * the fewest times, avoiding anyone who sat last round. Ties are broken at random.
  * Together this means nobody sits twice until everyone present has sat once.
  */
 export function pickSitOuts(input: SitOutInput): SitOutResult {
@@ -67,13 +65,10 @@ export function pickSitOuts(input: SitOutInput): SitOutResult {
   const volunteers = byFairness(unique(input.volunteers).filter((p) => present.has(p)));
   for (const p of volunteers.slice(0, spots)) chosen.push({ player: p, volunteered: true });
 
-  // 2. Round 1 only: late arrivals.
+  // 2. Round 1 only: first come, first play. The last to arrive sit out.
   if (roundNumber === 1) {
-    const late = shuffle(
-      unique(input.late).filter((p) => present.has(p) && !isChosen(p)),
-      rng,
-    );
-    for (const p of late.slice(0, spots - chosen.length)) chosen.push({ player: p, volunteered: false });
+    const lastFirst = players.filter((p) => !isChosen(p)).reverse().sort((a, b) => count(a) - count(b));
+    for (const p of lastFirst.slice(0, spots - chosen.length)) chosen.push({ player: p, volunteered: false });
   }
 
   // 3. Everyone else, fewest sits first, avoiding back-to-back sits.

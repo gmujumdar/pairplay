@@ -114,7 +114,7 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
       <header class="bar">
         <div class="bar-top">
           <div>
-            <h1>{session ? 'Tonight' : 'PairPlay'}</h1>
+            <h1>Tonight</h1>
             <p class="sub">{session ? `${formatDay(session.date)} · ${here.length} here` : 'Fair play, every pair.'}</p>
           </div>
           {session && (

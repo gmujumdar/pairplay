@@ -32,6 +32,12 @@ button:disabled { cursor: default; }
 .app { min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 60px; }
 .loading { padding: 24px; }
 
+/* Product name: a thin navy band that stays at the top of every screen. */
+.brand { position: sticky; top: 0; z-index: 5; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 16px; background: var(--navy); color: #fff; }
+.brand-name { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.brand-name span { color: var(--yellow); }
+.brand-tag { font-size: 13px; color: #c9cfdb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* Header: white, compact. */
 .bar { background: #fff; color: var(--navy); padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .bar h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }

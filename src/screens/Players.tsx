@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { ScreenProps } from '../app';
+import { courtsUsed } from '../rules';
 import {
   addPlayer,
   backupDue,
@@ -7,25 +8,26 @@ import {
   endSession,
   lastRound,
   makeRound,
-  renamePlayer,
+  markBackedUp,
+  presentPlayers,
   setCourts,
-  setHidden,
   startSession,
   toggleHere,
   toggleSitNext,
 } from '../store/actions';
 import { newId } from '../store/ids';
-import { formatDay, formatTime } from '../store/time';
-import type { Attendance, Player } from '../store/types';
+import { formatDay } from '../store/time';
+import type { AppState, Attendance, Player } from '../store/types';
+import { downloadBackup, makeBackup } from '../storage/backup';
 import { capital, placeWord } from './words';
 
+/**
+ * The main screen: tick players in as they arrive and make the round.
+ * Ticking the first player starts tonight's session. Rename and hide live in Settings.
+ */
 export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
   const session = currentSession(state);
   const [name, setName] = useState('');
-  const [open, setOpen] = useState<string | null>(null);
-  const [renaming, setRenaming] = useState('');
-  const [showHidden, setShowHidden] = useState(false);
-  const place = placeWord(state.settings.sport, true);
 
   const add = (e: Event) => {
     e.preventDefault();
@@ -39,39 +41,72 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
     if (ok) setName('');
   };
 
-  const att = (id: string) => session?.attendance.find((a) => a.playerId === id);
-  const here = session ? session.attendance.filter((a) => a.leftAt === null).length : 0;
-  const nextRound = session ? (lastRound(session)?.number ?? 0) + 1 : 1;
-  const hiddenCount = state.players.filter((p) => p.hidden).length;
+  const tick = (id: string) =>
+    run((s) => {
+      const started = currentSession(s) ? s : startSession(s, newId(), now());
+      return toggleHere(started, id, now());
+    });
 
-  // Here first, then left, then not here. Players who were ticked in keep the order they were
-  // ticked; the rest stay in the order they were added. No alphabetical sorting.
-  const tickOrder = new Map(
-    session
-      ? session.attendance
-          .map((a, i) => ({ a, i }))
-          .sort((x, y) => (x.a.arrivedAt < y.a.arrivedAt ? -1 : x.a.arrivedAt > y.a.arrivedAt ? 1 : x.i - y.i))
-          .map(({ a }, i) => [a.playerId, i] as const)
-      : [],
-  );
-  const rank = (p: Player) => {
-    const a = att(p.id);
-    return !a ? 2 : a.leftAt ? 1 : 0;
-  };
-  const listed = state.players
-    .map((p, added) => ({ p, added }))
-    .filter(({ p }) => showHidden || !p.hidden)
-    .sort((x, y) => rank(x.p) - rank(y.p) || (tickOrder.get(x.p.id) ?? x.added) - (tickOrder.get(y.p.id) ?? y.added))
-    .map(({ p }) => p);
+  const present = session ? presentPlayers(session) : [];
+  const arrival = new Map(present.map((a, i) => [a.playerId, i + 1]));
+  const att = (id: string) => session?.attendance.find((a) => a.playerId === id);
+  const visible = state.players.filter((p) => !p.hidden);
+  const byId = new Map(state.players.map((p) => [p.id, p]));
+  const here = present.map((a) => byId.get(a.playerId)).filter((p): p is Player => !!p);
+  const left = visible.filter((p) => att(p.id)?.leftAt);
+  const notHere = visible.filter((p) => !att(p.id));
+
+  const nextRound = session ? (lastRound(session)?.number ?? 0) + 1 : 1;
+  const courts = session ? courtsUsed(here.length, session.courts) : 0;
+  const playing = courts * 4;
+  const sits = here.length - playing;
+  const place = placeWord(state.settings.sport);
 
   const end = () => {
-    const missing = session ? session.rounds.flatMap((r) => r.games).filter((g) => g.winner === null).length : 0;
+    if (!session) return;
+    const missing = session.rounds.flatMap((r) => r.games).filter((g) => g.winner === null).length;
     const note = missing > 0 ? ` ${missing} game${missing === 1 ? ' has' : 's have'} no result and won't count.` : '';
-    if (confirm(`End tonight's session? Its rounds and points are kept.${note}`)) run(endSession);
+    if (!confirm(`End tonight's session? Its rounds and points are kept.${note}`)) return;
+    const ended: AppState = endSession(state);
+    if (backupDue(ended, now()) && confirm('Save a backup file before you go? It keeps your points safe if this phone is lost.')) {
+      const at = now();
+      const { name: file, text } = makeBackup(markBackedUp(ended, at), at);
+      downloadBackup(file, text);
+      run((s) => markBackedUp(endSession(s), at));
+    } else {
+      run(endSession);
+    }
+    goTo('points');
   };
 
   const make = () => {
     if (run((s) => makeRound(s, rng()))) goTo('round');
+  };
+
+  const row = (p: Player, a: Attendance | undefined) => {
+    const isHere = !!a && !a.leftAt;
+    return (
+      <li key={p.id} class={isHere ? 'here' : 'away'}>
+        <label class="item">
+          <input type="checkbox" checked={isHere} aria-label={`${p.name} is here`} onChange={() => tick(p.id)} />
+          {isHere && <span class="order" aria-label={`arrived ${arrival.get(p.id)}`}>{arrival.get(p.id)}</span>}
+          <span class="name">{p.name}</span>
+          {isHere && !a!.onTime && <span class="tag muted">Late</span>}
+          {a?.leftAt && <span class="tag muted">Left</span>}
+        </label>
+        {isHere && (
+          <button
+            type="button"
+            class="sit-toggle"
+            aria-pressed={a!.wantsToSit}
+            aria-label={`${p.name} sits out next round`}
+            onClick={() => run((s) => toggleSitNext(s, p.id))}
+          >
+            {a!.wantsToSit ? 'Sits next' : 'Sit'}
+          </button>
+        )}
+      </li>
+    );
   };
 
   return (
@@ -79,8 +114,8 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
       <header class="bar">
         <div class="bar-top">
           <div>
-            <p class="brand">PAIRPLAY</p>
-            <h1>{session ? "Tonight's session" : 'Players'}</h1>
+            <h1>{session ? 'Tonight' : 'PairPlay'}</h1>
+            <p class="sub">{session ? `${formatDay(session.date)} · ${here.length} here` : 'Fair play, every pair.'}</p>
           </div>
           {session && (
             <button type="button" class="end-session" onClick={end}>
@@ -88,145 +123,67 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
             </button>
           )}
         </div>
-        <p class="sub">
-          {session
-            ? `${formatDay(session.date)} · ${here} here · round ${nextRound} next`
-            : 'Fair play, every pair.'}
-        </p>
-      </header>
-      <main class="screen">
-        {backupDue(state, now()) && (
-          <div class="reminder" role="note">
-            <span>It's been a while since your last backup.</span>
-            <button type="button" class="link" onClick={() => goTo('settings')}>
-              Back up now
+        {session && (
+          <div class="courts">
+            <span>{capital(placeWord(state.settings.sport, true))}</span>
+            <button type="button" aria-label={`One less ${place}`} onClick={() => run((s) => setCourts(s, session.courts - 1))}>
+              −
+            </button>
+            <span class="count" aria-live="polite">
+              {session.courts}
+            </span>
+            <button type="button" aria-label={`One more ${place}`} onClick={() => run((s) => setCourts(s, session.courts + 1))}>
+              +
             </button>
           </div>
         )}
-        {!session ? (
-          <section class="card empty">
-            <p>Start a session when players begin to arrive. Your saved players stay on the list.</p>
-            <button type="button" class="primary" onClick={() => run((s) => startSession(s, newId(), now()))}>
-              Start tonight's session
-            </button>
-          </section>
+      </header>
+      <main class="screen single">
+        {state.players.length === 0 ? (
+          <p class="hint">Add your group's names once. They stay saved on this phone for every session.</p>
         ) : (
-          <div class="card row stepper">
-            <span class="label">{capital(place)}</span>
-            <div class="steps">
-              <button type="button" aria-label={`One less ${placeWord(state.settings.sport)}`} onClick={() => run((s) => setCourts(s, session.courts - 1))}>
-                −
-              </button>
-              <span class="count" aria-live="polite">
-                {session.courts}
-              </span>
-              <button type="button" aria-label={`One more ${placeWord(state.settings.sport)}`} onClick={() => run((s) => setCourts(s, session.courts + 1))}>
-                +
-              </button>
-            </div>
-          </div>
+          here.length === 0 && <p class="hint">Tick players as they arrive. The first to arrive play first.</p>
+        )}
+
+        {here.length > 0 && (
+          <section>
+            <h2 class="section-title">Here ({here.length})</h2>
+            <ul class="card list">{here.map((p) => row(p, att(p.id)))}</ul>
+          </section>
+        )}
+
+        {notHere.length > 0 && (
+          <section>
+            {here.length > 0 && <h2 class="section-title">Not here ({notHere.length})</h2>}
+            <ul class="card list">{notHere.map((p) => row(p, undefined))}</ul>
+          </section>
+        )}
+
+        {left.length > 0 && (
+          <section>
+            <h2 class="section-title">Left ({left.length})</h2>
+            <ul class="card list">{left.map((p) => row(p, att(p.id)))}</ul>
+          </section>
         )}
 
         <form class="add" onSubmit={add}>
           <label for="new-player" class="sr-only">
             New player name
           </label>
-          <input id="new-player" value={name} onInput={(e) => setName(e.currentTarget.value)} placeholder="Add a player" autocomplete="off" />
-          <button type="submit" class="dark">
+          <input id="new-player" value={name} onInput={(e) => setName(e.currentTarget.value)} placeholder="New player's name" autocomplete="off" />
+          <button type="submit" class="secondary">
             Add
           </button>
         </form>
-
-        {state.players.length === 0 ? (
-          <p class="hint">No players yet. Add each name once; they stay saved for every session.</p>
-        ) : (
-          <>
-            {session && <p class="hint">Tick players as they arrive. Tap a name for more.</p>}
-            <ul class="card list">
-              {listed.map((p) => {
-                const a = att(p.id);
-                const isOpen = open === p.id;
-                return (
-                  <li key={p.id} class={a && !a.leftAt ? '' : 'away'}>
-                    <div class="item">
-                      {session && (
-                        <input
-                          type="checkbox"
-                          checked={!!a && !a.leftAt}
-                          aria-label={`${p.name} is here`}
-                          onChange={() => run((s) => toggleHere(s, p.id, now()))}
-                        />
-                      )}
-                      <button
-                        type="button"
-                        class="name"
-                        aria-expanded={isOpen}
-                        onClick={() => {
-                          setOpen(isOpen ? null : p.id);
-                          setRenaming(p.name);
-                        }}
-                      >
-                        {p.name}
-                        {p.hidden && ' (hidden)'}
-                      </button>
-                      {session && <Tag a={a} timeZone={state.settings.timeZone} hour12={state.settings.hour12} />}
-                    </div>
-                    {isOpen && (
-                      <div class="more">
-                        {session && a && !a.leftAt && (
-                          <button type="button" onClick={() => run((s) => toggleSitNext(s, p.id))}>
-                            {a.wantsToSit ? 'Play next round' : 'Sit out next round'}
-                          </button>
-                        )}
-                        {session && a && !a.leftAt && session.rounds.length > 0 && (
-                          <button type="button" onClick={() => run((s) => toggleHere(s, p.id, now()))}>
-                            Mark as left
-                          </button>
-                        )}
-                        <form
-                          class="rename"
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            if (run((s) => renamePlayer(s, p.id, renaming))) setOpen(null);
-                          }}
-                        >
-                          <label for={`rename-${p.id}`} class="sr-only">
-                            New name for {p.name}
-                          </label>
-                          <input id={`rename-${p.id}`} value={renaming} onInput={(e) => setRenaming(e.currentTarget.value)} />
-                          <button type="submit">Rename</button>
-                        </form>
-                        <button type="button" onClick={() => run((s) => setHidden(s, p.id, !p.hidden))}>
-                          {p.hidden ? 'Show in list' : 'Hide from list (keeps points)'}
-                        </button>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            {hiddenCount > 0 && (
-              <button type="button" class="link" onClick={() => setShowHidden(!showHidden)}>
-                {showHidden ? 'Hide hidden players' : `Show hidden players (${hiddenCount})`}
-              </button>
-            )}
-          </>
-        )}
       </main>
-      {session && (
+      {session && here.length > 0 && (
         <div class="actions">
           <button type="button" class="primary" onClick={make}>
             Make round {nextRound}
+            {here.length >= 4 && <span class="detail">{playing} play{sits > 0 ? ` · ${sits} sit${sits === 1 ? 's' : ''}` : ''}</span>}
           </button>
         </div>
       )}
     </>
   );
-}
-
-function Tag({ a, timeZone, hour12 }: { a?: Attendance; timeZone: string; hour12: boolean }) {
-  if (!a) return <span class="tag muted">Not here</span>;
-  if (a.leftAt) return <span class="tag muted">Left at {formatTime(a.leftAt, timeZone, hour12)}</span>;
-  if (a.wantsToSit) return <span class="tag sit">Sits next</span>;
-  return a.onTime ? <span class="tag ok">On time</span> : <span class="tag muted">Late</span>;
 }

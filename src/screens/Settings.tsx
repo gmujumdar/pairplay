@@ -1,8 +1,9 @@
 import { useState } from 'preact/hooks';
 import type { ScreenProps } from '../app';
-import { markBackedUp, updateSettings } from '../store/actions';
+import { markBackedUp, renamePlayer, setHidden, updateSettings } from '../store/actions';
 import { dateIn, formatDay } from '../store/time';
-import type { Settings, Sport } from '../store/types';
+import type { Player, Settings, Sport } from '../store/types';
+import type { Run } from '../app';
 import { BackupError, downloadBackup, makeBackup, readBackup } from '../storage/backup';
 
 const sports: [Sport, string][] = [
@@ -79,6 +80,31 @@ export function SettingsScreen({ state, run, now }: ScreenProps) {
       </header>
       <main class="screen single">
         <section class="group">
+          <h2 class="section-title">Backup</h2>
+          <div class="card">
+            <div class="setting">
+              <label for="backupReminderDays">
+                Remind me after (days)<span class="hint">{last ? `Last backup: ${last}` : 'No backup yet'}</span>
+              </label>
+              {num('backupReminderDays', 'Backup reminder in days')}
+            </div>
+            <div class="buttons">
+              <button type="button" class="primary grow" onClick={save}>
+                Save backup file
+              </button>
+              <label class="secondary file grow">
+                Restore
+                <input type="file" accept="application/json,.json" class="sr-only" onChange={restore} />
+              </label>
+            </div>
+            {status && (
+              <p class="hint pad" role="status">
+                {status}
+              </p>
+            )}
+          </div>
+        </section>
+        <section class="group">
           <h2 class="section-title">Sport</h2>
           <div class="card">
             <div class="setting">
@@ -144,34 +170,46 @@ export function SettingsScreen({ state, run, now }: ScreenProps) {
         </section>
 
         <section class="group">
-          <h2 class="section-title">Backup</h2>
+          <h2 class="section-title">Players ({state.players.length})</h2>
           <div class="card">
-            <div class="setting">
-              <label for="backupReminderDays">
-                Remind me after (days)<span class="hint">{last ? `Last backup: ${last}` : 'No backup yet'}</span>
-              </label>
-              {num('backupReminderDays', 'Backup reminder in days')}
-            </div>
-            <div class="buttons">
-              <button type="button" class="dark grow" onClick={save}>
-                Save backup file
-              </button>
-              <label class="secondary file grow">
-                Restore
-                <input type="file" accept="application/json,.json" class="sr-only" onChange={restore} />
-              </label>
-            </div>
-            {status && (
-              <p class="hint pad" role="status">
-                {status}
-              </p>
+            {state.players.length === 0 ? (
+              <p class="hint pad top">No players yet. Add them on the Tonight screen.</p>
+            ) : (
+              state.players.map((p) => <RosterRow key={p.id} player={p} run={run} />)
             )}
           </div>
+          <p class="hint">Hidden players leave the Tonight list but keep their points.</p>
         </section>
+
         <p class="about">
           <b>PairPlay</b> · Fair play, every pair.
         </p>
       </main>
     </>
+  );
+}
+
+function RosterRow({ player, run }: { player: Player; run: Run }) {
+  const [text, setText] = useState(player.name);
+  const changed = text.trim() !== player.name;
+  return (
+    <form
+      class="setting roster"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!run((s) => renamePlayer(s, player.id, text))) setText(player.name);
+      }}
+    >
+      <input aria-label={`Name of ${player.name}`} value={text} onInput={(e) => setText(e.currentTarget.value)} class={player.hidden ? 'hidden-name' : ''} />
+      {changed ? (
+        <button type="submit" class="small-btn">
+          Save
+        </button>
+      ) : (
+        <button type="button" class="small-btn" onClick={() => run((s) => setHidden(s, player.id, !player.hidden))}>
+          {player.hidden ? 'Show' : 'Hide'}
+        </button>
+      )}
+    </form>
   );
 }

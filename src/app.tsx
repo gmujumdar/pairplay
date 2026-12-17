@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { makeRng } from './rules';
-import { UserError } from './store/actions';
+import { backupDue, UserError } from './store/actions';
 import type { AppState } from './store/types';
 import type { Storage } from './storage/storage';
 import { PlayersScreen } from './screens/Players';
@@ -11,7 +11,7 @@ import { SettingsScreen } from './screens/Settings';
 export type Tab = 'players' | 'round' | 'points' | 'settings';
 
 const tabs: [Tab, string][] = [
-  ['players', 'Players'],
+  ['players', 'Tonight'],
   ['round', 'Round'],
   ['points', 'Points'],
   ['settings', 'Settings'],
@@ -81,6 +81,7 @@ export function App({ storage, now = () => new Date(), seed = () => Date.now() }
         {tabs.map(([id, label]) => (
           <button type="button" key={id} class={tab === id ? 'active' : ''} aria-current={tab === id} onClick={() => setTab(id)}>
             {label}
+            {id === 'settings' && backupDue(state, now()) && <span class="dot" aria-hidden="true" title="Backup due" />}
           </button>
         ))}
       </nav>

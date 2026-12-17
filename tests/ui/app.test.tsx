@@ -4,53 +4,80 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/app';
 import { memoryStorage } from '../../src/storage/storage';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const clock = () => new Date('2026-12-17T19:00:00+05:30');
 
+/** Adds names to the roster, then ticks each one in, which starts tonight's session. */
 async function startWith(names: string[]) {
   const storage = memoryStorage();
   render(<App storage={storage} now={clock} seed={() => 7} />);
-  fireEvent.click(await screen.findByRole('button', { name: "Start tonight's session" }));
-  const input = screen.getByLabelText('New player name');
+  const input = await screen.findByLabelText('New player name');
   for (const n of names) {
     fireEvent.input(input, { target: { value: n } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
   }
+  for (const n of names) fireEvent.click(screen.getByLabelText(`${n} is here`));
   return storage;
 }
 
-describe('Players and Round screens', () => {
-  it('adds players, ticks them in as on time, and saves', async () => {
-    const storage = await startWith(['Asha', 'Ben']);
-    expect((screen.getByLabelText('Asha is here') as HTMLInputElement).checked).toBe(true);
-    expect(screen.getAllByText('On time')).toHaveLength(2);
-    await waitFor(() => expect(storage.saved.players.map((p) => p.name)).toEqual(['Asha', 'Ben']));
+describe('Tonight and Round screens', () => {
+  it('starts the session on the first tick, numbers arrivals, and saves', async () => {
+    const storage = memoryStorage();
+    render(<App storage={storage} now={clock} seed={() => 7} />);
+    const input = await screen.findByLabelText('New player name');
+    for (const n of ['Asha', 'Ben']) {
+      fireEvent.input(input, { target: { value: n } });
+      fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    }
+    expect(screen.queryByRole('button', { name: 'End session' })).toBeNull();
+    fireEvent.click(screen.getByLabelText('Ben is here'));
+    fireEvent.click(screen.getByLabelText('Asha is here'));
+    expect(screen.getByRole('heading', { name: 'Tonight' })).toBeTruthy();
+    expect(screen.getByLabelText('arrived 1').closest('li')!.textContent).toContain('Ben');
+    expect(screen.getByLabelText('arrived 2').closest('li')!.textContent).toContain('Asha');
+    await waitFor(() => expect(storage.saved.sessions[0].attendance.map((a) => a.playerId).length).toBe(2));
   });
 
   it('explains when a name is already taken', async () => {
-    await startWith(['Asha', 'asha']);
+    await startWith(['Asha']);
+    const input = screen.getByLabelText('New player name');
+    fireEvent.input(input, { target: { value: 'asha' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(screen.getByRole('alert').textContent).toMatch(/already on the list/);
+  });
+
+  it('volunteering is one tap on the row', async () => {
+    const storage = await startWith(['Asha', 'Ben', 'Chen', 'Divya', 'Eli']);
+    fireEvent.click(screen.getByLabelText('Asha sits out next round'));
+    await waitFor(() => expect(storage.saved.sessions[0].attendance.find((a) => a.wantsToSit)).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: /Make round 1/ }));
+    expect((await screen.findByLabelText('Sitting out')).textContent).toMatch(/Asha \(asked\)/);
   });
 
   it('makes a round with 9 players: 2 courts and 1 sitting out', async () => {
     await startWith(['Asha', 'Ben', 'Chen', 'Divya', 'Eli', 'Farah', 'Gopal', 'Hana', 'Ivan']);
-    fireEvent.click(screen.getByRole('button', { name: 'Make round 1' }));
+    expect(screen.getByRole('button', { name: /Make round 1/ }).textContent).toMatch(/8 play · 1 sits/);
+    fireEvent.click(screen.getByRole('button', { name: /Make round 1/ }));
     expect(await screen.findByRole('heading', { name: 'Round 1' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Court 1' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Court 2' })).toBeTruthy();
-    expect(screen.getByText('Sitting out (1)')).toBeTruthy();
+    expect(screen.getByLabelText('Sitting out').textContent).toMatch(/Ivan/);
   });
 
-  it('records a winner, locks reshuffle, and warns about missing results', async () => {
+  it('records a winner, hides reshuffle, and warns about missing results', async () => {
     const storage = await startWith(['A1', 'B2', 'C3', 'D4', 'E5', 'F6', 'G7', 'H8']);
-    fireEvent.click(screen.getByRole('button', { name: 'Make round 1' }));
+    fireEvent.click(screen.getByRole('button', { name: /Make round 1/ }));
     const court1 = await screen.findByRole('region', { name: 'Court 1' });
+    expect(screen.getByRole('button', { name: 'Reshuffle' })).toBeTruthy();
     const pairs = court1.querySelectorAll('button.pair');
     fireEvent.click(pairs[0]);
     expect(court1.textContent).toMatch(/Won \+50/);
     expect(court1.textContent).toMatch(/−50/);
-    expect((screen.getByRole('button', { name: 'Reshuffle' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Reshuffle' })).toBeNull();
     await waitFor(() => expect(storage.saved.sessions[0].rounds[0].games[0].winner).toBe('A'));
 
     const confirm = vi.fn(() => false);
@@ -58,7 +85,6 @@ describe('Players and Round screens', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Make round 2' }));
     expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/Court 2: no result yet/));
     expect(screen.queryByRole('heading', { name: 'Round 2' })).toBeNull();
-    vi.unstubAllGlobals();
   });
 
   it('reloads saved data', async () => {
@@ -66,21 +92,33 @@ describe('Players and Round screens', () => {
     cleanup();
     render(<App storage={storage} now={clock} seed={() => 1} />);
     expect(await screen.findByText('Asha')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: "Tonight's session" })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Tonight' })).toBeTruthy();
   });
 });
 
 describe('End session', () => {
-  it('is shown at the top while a session runs, and asks before ending', async () => {
+  it('is shown at the top while a session runs, asks before ending, then shows points', async () => {
     const storage = await startWith(['Asha', 'Ben', 'Chen', 'Divya']);
     const confirm = vi.fn(() => true);
     vi.stubGlobal('confirm', confirm);
     const banner = screen.getByRole('banner');
     fireEvent.click(within(banner).getByRole('button', { name: 'End session' }));
-    expect(confirm).toHaveBeenCalled();
+    expect(confirm).toHaveBeenCalledTimes(1); // no backup question: no games were played
     await waitFor(() => expect(storage.saved.sessions[0].ended).toBe(true));
-    expect(screen.getByRole('button', { name: "Start tonight's session" })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Points' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'End session' })).toBeNull();
-    vi.unstubAllGlobals();
+  });
+});
+
+describe('Settings', () => {
+  it('renames and hides players in the roster', async () => {
+    const storage = await startWith(['Asha', 'Ben']);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    const name = screen.getByLabelText('Name of Asha');
+    fireEvent.input(name, { target: { value: 'Asha K' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(storage.saved.players[0].name).toBe('Asha K'));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hide' })[1]);
+    await waitFor(() => expect(storage.saved.players[1].hidden).toBe(true));
   });
 });

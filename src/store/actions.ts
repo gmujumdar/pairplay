@@ -274,6 +274,12 @@ export function updateSettings(state: AppState, change: Partial<Settings>): AppS
   if (!whole(next.usualCourts) || next.usualCourts < 1 || next.usualCourts > MAX_COURTS) {
     throw new UserError(`Courts must be between 1 and ${MAX_COURTS}.`);
   }
+  if (!Array.isArray(next.courtNames)) throw new UserError('Court names could not be read.');
+  const names = next.courtNames.map((n) => n.trim());
+  if (names.some((n) => n.length > 12)) throw new UserError('Keep each court name to 12 letters or fewer.');
+  const named = names.filter((n) => n !== '').map((n) => n.toLowerCase());
+  if (new Set(named).size !== named.length) throw new UserError('Two courts have the same name.');
+  next.courtNames = names;
   if (!whole(next.backupReminderDays) || next.backupReminderDays < 1 || next.backupReminderDays > 365) {
     throw new UserError('Backup reminder must be between 1 and 365 days.');
   }

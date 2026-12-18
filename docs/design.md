@@ -49,6 +49,7 @@ Five screens; four are on a bottom tab bar (Tonight, Round, Points, Settings) an
 | Time format | 12-hour (8:40 pm) |
 | Points for a win / loss | +50 / −50 (a change applies from the next game) |
 | Usual number of courts | 2 |
+| Court names | Empty (courts show 1, 2, …). Comma separated, e.g. A, B; up to 12 letters each, no duplicates. Used in order; a court with no name shows its number. |
 | Backup reminder | after 14 days |
 | Save backup file / Restore | buttons |
 

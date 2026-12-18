@@ -5,6 +5,7 @@ import { dateIn, formatDay } from '../store/time';
 import type { Player, Settings, Sport } from '../store/types';
 import type { Run } from '../app';
 import { BackupError, downloadBackup, makeBackup, readBackup } from '../storage/backup';
+import { capital, placeWord } from './words';
 
 const sports: [Sport, string][] = [
   ['badminton', 'Badminton'],
@@ -165,6 +166,25 @@ export function SettingsScreen({ state, run, now }: ScreenProps) {
             <div class="setting">
               <label for="usualCourts">Usual number of courts</label>
               {num('usualCourts', 'Usual number of courts')}
+            </div>
+            <div class="setting">
+              <label for="courtNames">
+                {capital(placeWord(s.sport))} names<span class="hint">Separate with commas, e.g. A, B, C. Leave empty to use numbers.</span>
+              </label>
+              <input
+                id="courtNames"
+                type="text"
+                class="names"
+                autocomplete="off"
+                defaultValue={s.courtNames.join(', ')}
+                key={s.courtNames.join(',')}
+                onChange={(e) => {
+                  const list = e.currentTarget.value.split(',').map((x) => x.trim());
+                  while (list.length > 0 && list[list.length - 1] === '') list.pop();
+                  const ok = set({ courtNames: list });
+                  if (!ok) e.currentTarget.value = s.courtNames.join(', ');
+                }}
+              />
             </div>
           </div>
         </section>

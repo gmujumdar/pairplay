@@ -17,6 +17,7 @@ Coming next: offline and home screen install, tablet and laptop layouts (step 4)
 
 - [Requirements](docs/requirements.md): what the app does and the decisions behind it
 - [Design](docs/design.md): stack, screens, data model, sit-out and pairing logic, build plan
+- [User guide](docs/user-guide.md): how to run a session with the app, step by step
 - [Code tour](docs/code-tour.md): which files to read in order, TypeScript notes, running it on a Mac, exercises
 
 These are copies of the shared Claude docs, updated when decisions change.

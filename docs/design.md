@@ -38,7 +38,7 @@ Five screens; four are on a bottom tab bar (Tonight, Round, Points, Settings) an
 | --- | --- | --- |
 | Players | Tonight screen: compact header with End session and court −/+; “Here” list in tick-in order with an arrival number and a Sit button; “Not here” list in the order added; Add player at the bottom; Make round button showing how many play and sit | Tick arrivals (the first tick starts the session); tap Sit; untick to mark as left; add a player; change courts; make the next round |
 | Round | Who is sitting out, at the top; each court as a compact card with its two pairs and a ⋯ menu | Tap the winning pair; mark “no result”; fix a result; reshuffle (before any result); swap a player; make the next round |
-| Swap a player | The four players on that court, and the players sitting out | Pick who stops and who comes in |
+| Swap a player | The four players on that court; then who to swap with: the two opponents on that court, players on other courts without a result, and players not playing this round (sitting out or just arrived) | Pick who moves and who they swap with; players on court trade places, a player from outside comes in |
 | Points | Each player’s games played tonight, points tonight and running total, highest first, and days attended (all-time games played on tablet and laptop widths). Below it, a Partners grid with a Tonight / All time switch | See the date of the last backup |
 
 **Settings screen** (applies to every session on this phone). It also has a Sport choice (badminton by default), which changes only wording, such as “table” instead of “court” for table tennis, and an About line with the app name and tagline:
@@ -90,7 +90,7 @@ The app tries many random line-ups and keeps the one with the lowest “repeat s
    - +10 for each two players who were opponents before (times how often)
    - +1 extra per repeat if it happened in the last round, so older repeats are preferred
 3. Repeat steps 1 and 2 about 3,000 times and keep the line-up with the lowest score. If a score of 0 is found, stop early.
-4. Reshuffle runs the same steps with a new random seed and the same sit-outs.
+4. Reshuffle runs the same steps with a new random seed and the same sit-outs, counting the current line-up as already played, so it gives new partners (and opponents) whenever another line-up exists.
 
 Partner repeats weigh 10 times more than opponent repeats, so the app gives up an opponent repeat before a partner repeat. This takes well under a second on a cheap phone.
 

@@ -64,3 +64,28 @@ export function swapPlayer(game: Game, out: PlayerId, incoming: PlayerId): Game 
     swaps: [...game.swaps, { out, in: incoming }],
   };
 }
+
+/**
+ * Two players already on court trade places: on the same court (new partners) or across two courts.
+ * Each game they were in records the exchange.
+ */
+export function exchangePlayers(games: Game[], a: PlayerId, b: PlayerId): Game[] {
+  const has = (g: Game, p: PlayerId) => [...g.pairA, ...g.pairB].includes(p);
+  if (!games.some((g) => has(g, a)) || !games.some((g) => has(g, b))) {
+    throw new Error('Both players must be on court.');
+  }
+  if (games.some((g) => (g.pairA.includes(a) && g.pairA.includes(b)) || (g.pairB.includes(a) && g.pairB.includes(b)))) {
+    throw new Error('Partners trading places changes nothing.');
+  }
+  const put = (p: PlayerId) => (p === a ? b : p === b ? a : p);
+  return games.map((g) =>
+    has(g, a) || has(g, b)
+      ? {
+          ...g,
+          pairA: [put(g.pairA[0]), put(g.pairA[1])],
+          pairB: [put(g.pairB[0]), put(g.pairB[1])],
+          swaps: [...g.swaps, { out: a, in: b, exchange: true }],
+        }
+      : g,
+  );
+}

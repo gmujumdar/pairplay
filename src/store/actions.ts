@@ -1,5 +1,6 @@
 import {
   computeStats,
+  exchangePlayers,
   planRound,
   reshuffleRound,
   sitCountForNewcomer,
@@ -236,8 +237,8 @@ export function swapInGame(
     const game = round?.games.find((g) => g.court === court);
     if (!round || !game) throw new UserError('That game no longer exists.');
     if (game.winner !== null) throw new UserError('Clear the result before swapping a player.');
-    if (!round.sittingOut.some((x) => x.player === incoming)) {
-      throw new UserError('Only a player sitting out this round can come in.');
+    if (!availableToSwapIn(round, s).includes(incoming)) {
+      throw new UserError('Only a player who is here and not on court can come in.');
     }
     if (round.games.some((g) => [...g.pairA, ...g.pairB].includes(incoming))) {
       throw new UserError('That player is already on court.');
@@ -259,10 +260,35 @@ export function swapInGame(
   return next;
 }
 
-/** Players sitting out a round who are not (any longer) on court: the ones who can still come in. */
-export function availableToSwapIn(round: Round): PlayerId[] {
+/**
+ * Players who can come on court in a round: those sitting out it, and, in the latest round,
+ * anyone ticked in who is not on court (such as a late arrival). Players who left are not offered.
+ */
+export function availableToSwapIn(round: Round, session?: Session): PlayerId[] {
   const onCourt = new Set(round.games.flatMap((g) => [...g.pairA, ...g.pairB]));
-  return round.sittingOut.map((x) => x.player).filter((p) => !onCourt.has(p));
+  const gone = new Set(session ? session.attendance.filter((a) => a.leftAt !== null).map((a) => a.playerId) : []);
+  const out = round.sittingOut.map((x) => x.player).filter((p) => !onCourt.has(p) && !gone.has(p));
+  if (session && lastRound(session)?.number === round.number) {
+    for (const a of presentPlayers(session)) if (!onCourt.has(a.playerId) && !out.includes(a.playerId)) out.push(a.playerId);
+  }
+  return out;
+}
+
+/** Two players on court trade places, on the same court or across courts. Both games must have no result yet. */
+export function tradePlaces(state: AppState, roundNumber: number, a: PlayerId, b: PlayerId): AppState {
+  return updateSession(state, (s) => {
+    const round = s.rounds.find((r) => r.number === roundNumber);
+    if (!round) throw new UserError('That round no longer exists.');
+    const involved = round.games.filter((g) => [...g.pairA, ...g.pairB].some((p) => p === a || p === b));
+    if (involved.some((g) => g.winner !== null)) throw new UserError('Clear the result before swapping players.');
+    let games;
+    try {
+      games = exchangePlayers(round.games, a, b);
+    } catch (e) {
+      throw new UserError(e instanceof Error ? e.message : 'Those players cannot trade places.');
+    }
+    return { ...s, rounds: s.rounds.map((r) => (r.number === roundNumber ? { ...r, games } : r)) };
+  });
 }
 
 // ---- Settings and points ----

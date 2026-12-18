@@ -39,7 +39,7 @@ Five screens; four are on a bottom tab bar (Tonight, Round, Points, Settings) an
 | Players | Tonight screen: compact header with End session and court −/+; “Here” list in tick-in order with an arrival number and a Sit button; “Not here” list in the order added; Add player at the bottom; Make round button showing how many play and sit | Tick arrivals (the first tick starts the session); tap Sit; untick to mark as left; add a player; change courts; make the next round |
 | Round | Who is sitting out, at the top; each court as a compact card with its two pairs and a ⋯ menu | Tap the winning pair; mark “no result”; fix a result; reshuffle (before any result); swap a player; make the next round |
 | Swap a player | The four players on that court, and the players sitting out | Pick who stops and who comes in |
-| Points | Each player’s games played tonight, points tonight and running total, highest first (all-time games played on tablet and laptop widths) | See the date of the last backup |
+| Points | Each player’s games played tonight, points tonight and running total, highest first, and days attended (all-time games played on tablet and laptop widths). Below it, a Partners grid with a Tonight / All time switch | See the date of the last backup |
 
 **Settings screen** (applies to every session on this phone). It also has a Sport choice (badminton by default), which changes only wording, such as “table” instead of “court” for table tennis, and an About line with the app name and tagline:
 
@@ -66,7 +66,7 @@ Five kinds of record, plus one Settings record holding the values on the Setting
 | Round | number, list of games, list of players sitting out (with “volunteered” yes/no) |
 | Game | court number, pair A (2 player ids), pair B (2 player ids), winner (A, B, or no result), swaps made |
 
-Points for a player = the sum of each game’s win or loss points (+50 / −50 by default), across all sessions. Games played = games where the player was on court at the end, counted tonight and all time; “no result” games count as played.
+Points for a player = the sum of each game’s win or loss points (+50 / −50 by default), across all sessions. Games played = games where the player was on court at the end, counted tonight and all time; “no result” games count as played. Days attended = the number of different session dates on which the player was ticked in (a tick undone before round 1 is already removed). Partner grid = for each pair of players, the games they played as partners that have a winner: tonight as W or L in game order, comma separated; all time as counts (“5W 2L”). Rows and columns are the players in the Points table order; the grid scrolls sideways on a phone with names fixed on the left. With no session running, Tonight shows the last session. Nothing new is stored: all of this is worked out from saved sessions.
 
 ## Sit-out logic
 

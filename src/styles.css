@@ -155,6 +155,24 @@ button:disabled { cursor: default; }
 .points .down { color: var(--red); }
 .points .wide { display: none; }
 
+/* Partners grid: names fixed on the left, scrolls sideways on a phone. */
+.partners { margin-top: 20px; }
+.partners-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.partners .hint { margin: 8px 0; }
+.partners h2 { margin: 0; font-size: 20px; color: var(--navy); }
+.switch { display: flex; border: 1.5px solid var(--navy); border-radius: 8px; overflow: hidden; }
+.switch button { min-height: 36px; padding: 0 12px; border: 0; background: #fff; color: var(--navy); font-size: 14px; font-weight: 700; }
+.switch button[aria-pressed='true'] { background: var(--navy); color: #fff; }
+.grid { border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.grid th, .grid td { height: 40px; padding: 0 10px; white-space: nowrap; text-align: center; border-bottom: 1px solid var(--line-soft); border-right: 1px solid var(--line-soft); }
+.grid thead th { font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.grid tbody th { position: sticky; left: 0; z-index: 1; background: #fff; text-align: left; font-size: 15px; font-weight: 600; border-right: 1px solid var(--line); }
+.grid .corner { position: sticky; left: 0; z-index: 2; background: #fff; }
+.grid td { min-width: 56px; font-weight: 600; }
+.grid td.self { background: var(--line-soft); }
+.grid td.up { color: var(--navy); }
+.grid td.down { color: var(--red); }
+
 .group { display: flex; flex-direction: column; gap: 6px; }
 .group .section-title { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 14px; font-size: 16px; }

@@ -315,3 +315,76 @@ export function backupDue(state: AppState, now: Date): boolean {
   const days = (now.getTime() - new Date(state.lastBackupAt).getTime()) / 86_400_000;
   return days > state.settings.backupReminderDays;
 }
+
+// ---- Partners and attendance ----
+
+/** Days attended per player: different session dates on which they were ticked in. */
+export function daysAttended(state: AppState): Map<PlayerId, number> {
+  const dates = new Map<PlayerId, Set<string>>();
+  for (const s of state.sessions) {
+    for (const a of s.attendance) {
+      if (!dates.has(a.playerId)) dates.set(a.playerId, new Set());
+      dates.get(a.playerId)!.add(s.date);
+    }
+  }
+  return new Map([...dates].map(([id, set]) => [id, set.size]));
+}
+
+export type Outcome = 'W' | 'L';
+
+const pairKey = (a: PlayerId, b: PlayerId) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+
+/** Results of each pair of partners, in game order. Games with no result are left out. */
+export function partnerResults(sessions: Session[]): Map<string, Outcome[]> {
+  const out = new Map<string, Outcome[]>();
+  const add = (pair: [PlayerId, PlayerId], o: Outcome) => {
+    const k = pairKey(pair[0], pair[1]);
+    if (!out.has(k)) out.set(k, []);
+    out.get(k)!.push(o);
+  };
+  for (const s of sessions) {
+    for (const r of s.rounds) {
+      for (const g of r.games) {
+        if (g.winner !== 'A' && g.winner !== 'B') continue;
+        add(g.pairA, g.winner === 'A' ? 'W' : 'L');
+        add(g.pairB, g.winner === 'B' ? 'W' : 'L');
+      }
+    }
+  }
+  return out;
+}
+
+export interface PartnerGrid {
+  /** The session shown for "tonight": the running one, else the last one with rounds. */
+  session: Session | null;
+  players: Player[];
+  /** Text for the cell of two different players, or '' when they never partnered. */
+  cell: (a: PlayerId, b: PlayerId) => string;
+}
+
+/**
+ * Partner grid. Tonight: W or L per game, comma separated. All time: counts like "5W 2L".
+ * Rows follow the Points table order; hidden players are included when they have results.
+ */
+export function partnerGrid(state: AppState, scope: 'tonight' | 'all'): PartnerGrid {
+  const session = currentSession(state) ?? [...state.sessions].reverse().find((s) => s.rounds.length > 0) ?? null;
+  const sessions = scope === 'all' ? state.sessions : session ? [session] : [];
+  const results = partnerResults(sessions);
+  const inGrid = new Set<PlayerId>();
+  if (scope === 'tonight' && session) {
+    for (const r of session.rounds) for (const g of r.games) for (const p of [...g.pairA, ...g.pairB]) inGrid.add(p);
+  } else {
+    for (const k of results.keys()) for (const p of k.split('|')) inGrid.add(p);
+  }
+  const order = pointsTable(state).map((r) => r.player.id);
+  const rank = (id: PlayerId) => (order.includes(id) ? order.indexOf(id) : order.length);
+  const players = state.players.filter((p) => inGrid.has(p.id)).sort((a, b) => rank(a.id) - rank(b.id));
+  const cell = (a: PlayerId, b: PlayerId) => {
+    const list = results.get(pairKey(a, b)) ?? [];
+    if (list.length === 0) return '';
+    if (scope === 'tonight') return list.join(', ');
+    const w = list.filter((o) => o === 'W').length;
+    return `${w}W ${list.length - w}L`;
+  };
+  return { session, players, cell };
+}

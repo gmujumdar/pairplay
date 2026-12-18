@@ -105,6 +105,25 @@ describe('Tonight and Round screens', () => {
   });
 });
 
+describe('Points: partners and days', () => {
+  it('shows days attended and a partner grid with W/L, switching to all time', async () => {
+    await startWith(['Asha', 'Ben', 'Chen', 'Divya']);
+    fireEvent.click(screen.getByRole('button', { name: /Make round 1/ }));
+    const court1 = await screen.findByRole('region', { name: 'Court 1' });
+    const winners = court1.querySelector('button.pair')!.textContent!.match(/(\w+) & (\w+)/)!;
+    fireEvent.click(court1.querySelector('button.pair')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Points' }));
+
+    expect(screen.getByRole('columnheader', { name: 'Days' })).toBeTruthy();
+
+    const partners = screen.getByRole('region', { name: 'Partners' });
+    const row = within(partners).getByRole('rowheader', { name: winners[1] }).closest('tr')!;
+    expect(row.textContent).toContain('W');
+    fireEvent.click(within(partners).getByRole('button', { name: 'All time' }));
+    expect(within(partners).getByRole('rowheader', { name: winners[1] }).closest('tr')!.textContent).toContain('1W 0L');
+  });
+});
+
 describe('End session', () => {
   it('is shown at the top while a session runs, asks before ending, then shows points', async () => {
     const storage = await startWith(['Asha', 'Ben', 'Chen', 'Divya']);

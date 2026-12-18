@@ -58,6 +58,16 @@ Each winner gets +50 and each loser gets -50 by default. Points carry over from 
 - Every player’s total starts at 0 (no points from before PairPlay are entered) and can go below zero.
 - Points are only for the table. They never affect pairing.
 
+## Partners and attendance
+
+Added 18 Dec 2026. Worked out from results already saved, so past sessions count too.
+
+- **Partner table, tonight:** a grid with player names along the rows and the columns. Each cell shows how that pair did as partners tonight, in game order: W or L, comma separated when they partnered more than once (for example “W, W”). Empty when they did not partner. Players not playing tonight are left out.
+- **Partner table, all time:** the same grid across every session. Cells show wins and losses as counts (for example “5W 2L”), since a list of every game would get too long.
+- **Attendance:** each player’s days attended, across all sessions. A day counts when the player was ticked in that session, even if they did not play a game. Two sessions on the same date count as one day (rare).
+- Hidden players are included. Games marked “no result” do not count. In a game with a swap, only the players on court at the end count, the same as for points.
+- No “best pairs” ranking.
+
 ## Arrivals, joining and leaving
 
 Players can join or leave at any time; changes take effect from the next round.
@@ -129,3 +139,5 @@ Decided (Girish, 17 Dec 2026):
 11) **Look and feel (UX review, 17 Dec 2026):** navy and yellow colours, the phone’s own font (nothing to download), no backup banner during play, arrival numbers instead of “On time”, rename and hide in Settings.
 
 12. **Sit-out order in all rounds:** whoever came last sits out first, and the sequence continues back to the first arrival, then repeats (no random pick).
+
+13) **Partners and attendance (18 Dec 2026):** add a partner W/L grid (tonight and all time) and days attended per player. No best-pairs ranking. This replaces the earlier choice to leave out a win/loss record.

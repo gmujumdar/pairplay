@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { ScreenProps } from '../app';
 import { availableToSwapIn, swapInGame } from '../store/actions';
 import type { Round } from '../rules';
-import { capital, placeWord } from './words';
+import { capital, courtName, placeWord } from './words';
 
 export function SwapScreen({ state, run, now, round, court, onDone }: ScreenProps & { round: Round; court: number; onDone: () => void }) {
   const game = round.games.find((g) => g.court === court)!;
@@ -29,7 +29,7 @@ export function SwapScreen({ state, run, now, round, court, onDone }: ScreenProp
           <div>
             <h1>Swap a player</h1>
             <p class="sub">
-              {place} {court} · Round {round.number}
+              {place} {courtName(state.settings, court)} · Round {round.number}
             </p>
           </div>
         </div>

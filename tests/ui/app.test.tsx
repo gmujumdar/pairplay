@@ -105,6 +105,19 @@ describe('Tonight and Round screens', () => {
   });
 });
 
+describe('Court names', () => {
+  it('uses names from Settings on the Round screen', async () => {
+    await startWith(['A1', 'B2', 'C3', 'D4', 'E5', 'F6', 'G7', 'H8']);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    const field = screen.getByLabelText(/Court names/);
+    fireEvent.change(field, { target: { value: 'A, B' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Tonight' }));
+    fireEvent.click(screen.getByRole('button', { name: /Make round 1/ }));
+    expect(await screen.findByRole('region', { name: 'Court A' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Court B' })).toBeTruthy();
+  });
+});
+
 describe('Points: partners and days', () => {
   it('shows days attended and a partner grid with W/L, switching to all time', async () => {
     await startWith(['Asha', 'Ben', 'Chen', 'Divya']);

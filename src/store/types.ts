@@ -39,6 +39,8 @@ export interface Settings {
   winPoints: number;
   lossPoints: number;
   usualCourts: number;
+  /** Names for courts 1, 2, … in order, e.g. ['A', 'B']. Empty or missing = the number. */
+  courtNames: string[];
   backupReminderDays: number;
 }
 
@@ -60,6 +62,7 @@ export const defaultSettings: Settings = {
   winPoints: 50,
   lossPoints: -50,
   usualCourts: 2,
+  courtNames: [],
   backupReminderDays: 14,
 };
 

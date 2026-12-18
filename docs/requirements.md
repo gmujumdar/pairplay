@@ -48,7 +48,7 @@ Nobody sits out twice until every present player has sat out once. Then the coun
 
 ## Results and points
 
-Each winner gets +50 and each loser gets -50 by default. Points carry over from one session to the next. A Settings screen holds global choices: sport (changes only wording, such as “table” instead of “court” for table tennis), time zone (India by default), 12- or 24-hour time, points for a win and a loss, usual number of courts, backup reminder, and backup and restore.
+Each winner gets +50 and each loser gets -50 by default. Points carry over from one session to the next. A Settings screen holds global choices: sport (changes only wording, such as “table” instead of “court” for table tennis), time zone (India by default), 12- or 24-hour time, points for a win and a loss, usual number of courts, court names (for example A, B; courts without a name show their number), backup reminder, and backup and restore.
 
 - The organiser taps the winning pair on each court. No game scores are entered.
 - Sitting out earns 0 points.
@@ -141,3 +141,5 @@ Decided (Girish, 17 Dec 2026):
 12. **Sit-out order in all rounds:** whoever came last sits out first, and the sequence continues back to the first arrival, then repeats (no random pick).
 
 13) **Partners and attendance (18 Dec 2026):** add a partner W/L grid (tonight and all time) and days attended per player. No best-pairs ranking. This replaces the earlier choice to leave out a win/loss record.
+
+14. **Court names (18 Dec 2026):** courts can be named in Settings, for example A, B. Names are used in order for courts 1, 2, and so on; a court with no name keeps its number.

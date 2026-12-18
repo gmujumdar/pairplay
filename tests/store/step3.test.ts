@@ -130,3 +130,21 @@ describe('backup', () => {
     expect(backupDue(s, new Date('2027-01-05T12:00:00+05:30'))).toBe(true);
   });
 });
+
+describe('court names', () => {
+  it('saves trimmed names and refuses duplicates or long names', () => {
+    let s = updateSettings(emptyState(), { courtNames: [' A ', 'B'] });
+    expect(s.settings.courtNames).toEqual(['A', 'B']);
+    expect(() => updateSettings(s, { courtNames: ['A', 'a'] })).toThrow(UserError);
+    expect(() => updateSettings(s, { courtNames: ['Centre court one'] })).toThrow(UserError);
+    s = updateSettings(s, { courtNames: [] });
+    expect(s.settings.courtNames).toEqual([]);
+  });
+
+  it('falls back to the number when a court has no name', async () => {
+    const { courtName } = await import('../../src/screens/words');
+    expect(courtName({ courtNames: ['A', ''] }, 1)).toBe('A');
+    expect(courtName({ courtNames: ['A', ''] }, 2)).toBe('2');
+    expect(courtName({ courtNames: ['A'] }, 3)).toBe('3');
+  });
+});

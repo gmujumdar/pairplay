@@ -3,7 +3,7 @@ import type { ScreenProps } from '../app';
 import { availableToSwapIn, currentSession, makeRound, missingResults, reshuffle, setWinner } from '../store/actions';
 import { SwapScreen } from './Swap';
 import type { Game, Winner } from '../rules';
-import { capital, placeWord } from './words';
+import { capital, courtName, placeWord } from './words';
 
 export function RoundScreen(props: ScreenProps) {
   const { state, run, rng, goTo } = props;
@@ -48,7 +48,7 @@ export function RoundScreen(props: ScreenProps) {
   const next = () => {
     const missing = missingResults(session);
     if (missing.length > 0) {
-      const which = missing.map((c) => `${place} ${c}`).join(', ');
+      const which = missing.map((c) => `${place} ${courtName(state.settings, c)}`).join(', ');
       if (!confirm(`${which}: no result yet. Make the next round anyway? Those games won't count.`)) return;
     }
     if (run((s) => makeRound(s, rng()))) setViewing(null);
@@ -73,7 +73,7 @@ export function RoundScreen(props: ScreenProps) {
           </button>
         </div>
       </header>
-      <main class="screen">
+      <main class={`screen${round.games.some((g) => courtName(state.settings, g.court).length > 2) ? ' long-names' : ''}`}>
         {sittingOut.length > 0 && (
           <p class="sitting" role="note" aria-label="Sitting out">
             <b>Sitting out:</b>{' '}
@@ -81,10 +81,10 @@ export function RoundScreen(props: ScreenProps) {
           </p>
         )}
         {round.games.map((g) => (
-          <section class={`card court${g.winner !== null ? ' done' : ''}`} key={g.court} aria-label={`${place} ${g.court}`}>
+          <section class={`card court${g.winner !== null ? ' done' : ''}`} key={g.court} aria-label={`${place} ${courtName(state.settings, g.court)}`}>
             <div class="court-no">
               <span class="court-word">{place}</span>
-              <span class="court-num">{g.court}</span>
+              <span class={`court-num${courtName(state.settings, g.court).length > 2 ? ' long' : ''}`}>{courtName(state.settings, g.court)}</span>
             </div>
             <div class="court-body">
               <PairButton game={g} side="A" label={`${name(g.pairA[0])} & ${name(g.pairA[1])}`} onPick={() => pick(g, 'A')} />
@@ -97,7 +97,7 @@ export function RoundScreen(props: ScreenProps) {
               ))}
             </div>
             <details class="menu">
-              <summary aria-label={`More for ${place} ${g.court}`}>⋯</summary>
+              <summary aria-label={`More for ${place} ${courtName(state.settings, g.court)}`}>⋯</summary>
               <div class="menu-items">
                 <button type="button" aria-pressed={g.winner === 'none'} onClick={() => pick(g, 'none')}>
                   {g.winner === 'none' ? 'Undo "no result"' : 'No result'}

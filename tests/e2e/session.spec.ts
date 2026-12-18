@@ -53,7 +53,7 @@ test('swap a player, see points, and use settings', async ({ page }, info) => {
   await page.getByRole('region', { name: 'Court 1' }).locator('button.pair').first().click();
   await page.getByRole('button', { name: 'Points', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Points' })).toBeVisible();
-  await expect(page.locator('table')).toContainText('50');
+  await expect(page.locator('table.points')).toContainText('50');
   await page.screenshot({ path: `test-results/${info.project.name}-points.png`, fullPage: true });
 
   // Settings: change win points, and it is kept.

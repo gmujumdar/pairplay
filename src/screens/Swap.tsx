@@ -1,23 +1,47 @@
 import { useState } from 'preact/hooks';
 import type { ScreenProps } from '../app';
-import { availableToSwapIn, swapInGame } from '../store/actions';
-import type { Round } from '../rules';
+import { availableToSwapIn, currentSession, swapInGame, tradePlaces } from '../store/actions';
+import type { PlayerId, Round } from '../rules';
 import { capital, courtName, placeWord } from './words';
 
 export function SwapScreen({ state, run, now, round, court, onDone }: ScreenProps & { round: Round; court: number; onDone: () => void }) {
   const game = round.games.find((g) => g.court === court)!;
   const players = [...game.pairA, ...game.pairB];
-  const options = availableToSwapIn(round);
+  const session = currentSession(state) ?? undefined;
+  const bench = availableToSwapIn(round, session);
   const name = (id: string) => state.players.find((p) => p.id === id)?.name ?? '?';
-  const [out, setOut] = useState<string | null>(null);
-  const [incoming, setIncoming] = useState<string | null>(options.length === 1 ? options[0] : null);
-  const [left, setLeft] = useState(true);
-  const place = capital(placeWord(state.settings.sport));
+  const [out, setOut] = useState<PlayerId | null>(null);
+  const [other, setOther] = useState<PlayerId | null>(null);
+  const [left, setLeft] = useState(false);
+  const word = placeWord(state.settings.sport);
+  const place = capital(word);
+
+  const partnerOf = (p: PlayerId) => (game.pairA.includes(p) ? game.pairA : game.pairB).find((x) => x !== p);
+  const sameCourt = out ? players.filter((p) => p !== out && p !== partnerOf(out)) : [];
+  const otherCourts = round.games
+    .filter((g) => g.court !== court && g.winner === null)
+    .map((g) => ({ court: g.court, players: [...g.pairA, ...g.pairB] }));
+  const fromBench = other !== null && bench.includes(other);
+
+  const pickOut = (p: PlayerId) => {
+    setOut(p);
+    setOther(null);
+  };
 
   const save = () => {
-    if (!out || !incoming) return;
-    if (run((s) => swapInGame(s, round.number, court, out, incoming, left, now()))) onDone();
+    if (!out || !other) return;
+    const ok = fromBench
+      ? run((s) => swapInGame(s, round.number, court, out, other, left, now()))
+      : run((s) => tradePlaces(s, round.number, out, other));
+    if (ok) onDone();
   };
+
+  const option = (p: PlayerId) => (
+    <label class={`choice${other === p ? ' picked' : ''}`} key={p}>
+      <input type="radio" name="other" checked={other === p} onChange={() => setOther(p)} />
+      {name(p)}
+    </label>
+  );
 
   return (
     <>
@@ -27,7 +51,7 @@ export function SwapScreen({ state, run, now, round, court, onDone }: ScreenProp
             ‹
           </button>
           <div>
-            <h1>Swap a player</h1>
+            <h1>Swap players</h1>
             <p class="sub">
               {place} {courtName(state.settings, court)} · Round {round.number}
             </p>
@@ -35,58 +59,54 @@ export function SwapScreen({ state, run, now, round, court, onDone }: ScreenProp
         </div>
       </header>
       <main class="screen single">
-        {options.length === 0 ? (
-          <section class="card empty">
-            <p>Nobody is sitting out this round, so there is no one to swap in.</p>
-            <button type="button" class="primary" onClick={onDone}>
-              Back to round
-            </button>
-          </section>
-        ) : (
-          <>
-            <fieldset class="choices">
-              <legend>1. Who has to stop?</legend>
-              {players.map((p) => (
-                <label class={`choice${out === p ? ' picked' : ''}`} key={p}>
-                  <input type="radio" name="out" checked={out === p} onChange={() => setOut(p)} />
-                  {name(p)}
-                </label>
-              ))}
-            </fieldset>
-            <fieldset class="choices">
-              <legend>2. Who comes in?</legend>
-              <p class="hint">Only players sitting out this round</p>
-              {options.map((p) => (
-                <label class={`choice${incoming === p ? ' picked' : ''}`} key={p}>
-                  <input type="radio" name="in" checked={incoming === p} onChange={() => setIncoming(p)} />
-                  {name(p)}
-                </label>
-              ))}
-            </fieldset>
-            {out && (
-              <label class="check">
-                <input type="checkbox" checked={left} onChange={() => setLeft(!left)} />
-                {name(out)} has left for the night
-              </label>
-            )}
-            {out && incoming && (
-              <p class="note">
-                {name(incoming)}'s sit-out still counts as their turn. Points for this game go to the players on {placeWord(state.settings.sport)} when it ends.
-              </p>
-            )}
-          </>
+        <fieldset class="choices">
+          <legend>1. Who moves?</legend>
+          {players.map((p) => (
+            <label class={`choice${out === p ? ' picked' : ''}`} key={p}>
+              <input type="radio" name="out" checked={out === p} onChange={() => pickOut(p)} />
+              {name(p)}
+            </label>
+          ))}
+        </fieldset>
+        {out && (
+          <fieldset class="choices">
+            <legend>2. Swap with</legend>
+            <p class="hint">On this {word} (changes partners)</p>
+            {sameCourt.map(option)}
+            {otherCourts.map((g) => (
+              <div key={g.court}>
+                <p class="hint">
+                  On {word} {courtName(state.settings, g.court)}
+                </p>
+                {g.players.map(option)}
+              </div>
+            ))}
+            {bench.length > 0 && <p class="hint">Not playing this round</p>}
+            {bench.map(option)}
+          </fieldset>
+        )}
+        {out && other && fromBench && (
+          <label class="check">
+            <input type="checkbox" checked={left} onChange={() => setLeft(!left)} />
+            {name(out)} has left for the night
+          </label>
+        )}
+        {out && other && (
+          <p class="note">
+            {fromBench
+              ? `${name(other)} comes in for ${name(out)}. Points for this game go to the players on ${word} when it ends.`
+              : `${name(out)} and ${name(other)} trade places.`}
+          </p>
         )}
       </main>
-      {options.length > 0 && (
-        <div class="actions">
-          <button type="button" class="secondary" onClick={onDone}>
-            Cancel
-          </button>
-          <button type="button" class="primary grow" disabled={!out || !incoming} onClick={save}>
-            {out && incoming ? `Swap ${name(out)} for ${name(incoming)}` : 'Swap'}
-          </button>
-        </div>
-      )}
+      <div class="actions">
+        <button type="button" class="secondary" onClick={onDone}>
+          Cancel
+        </button>
+        <button type="button" class="primary grow" disabled={!out || !other} onClick={save}>
+          {out && other ? (fromBench ? `Swap ${name(out)} for ${name(other)}` : `Swap ${name(out)} and ${name(other)}`) : 'Swap'}
+        </button>
+      </div>
     </>
   );
 }

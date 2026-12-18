@@ -41,13 +41,22 @@ test('swap a player, see points, and use settings', async ({ page }, info) => {
   // Swap: court 2 has no result yet, and one player is sitting out.
   const court2 = page.getByRole('region', { name: 'Court 2' });
   await court2.getByLabel('More for Court 2').click();
-  await court2.getByRole('button', { name: 'Swap a player' }).click();
-  await expect(page.getByRole('heading', { name: 'Swap a player' })).toBeVisible();
-  await page.getByRole('group', { name: '1. Who has to stop?' }).getByRole('radio').first().check();
-  await page.getByRole('group', { name: '2. Who comes in?' }).getByRole('radio').first().check();
+  await court2.getByRole('button', { name: 'Swap players' }).click();
+  await expect(page.getByRole('heading', { name: 'Swap players' })).toBeVisible();
+  await page.getByRole('group', { name: '1. Who moves?' }).getByRole('radio').first().check();
+  // The last option is the player sitting out.
+  await page.getByRole('group', { name: '2. Swap with' }).getByRole('radio').last().check();
   await page.screenshot({ path: `test-results/${info.project.name}-swap.png`, fullPage: true });
   await page.getByRole('button', { name: /^Swap .+ for .+/ }).click();
   await expect(court2).toContainText('came in for');
+
+  // Two players on the same court trade places.
+  await court2.getByLabel('More for Court 2').click();
+  await court2.getByRole('button', { name: 'Swap players' }).click();
+  await page.getByRole('group', { name: '1. Who moves?' }).getByRole('radio').first().check();
+  await page.getByRole('group', { name: '2. Swap with' }).getByRole('radio').first().check();
+  await page.getByRole('button', { name: /^Swap .+ and .+/ }).click();
+  await expect(court2).toContainText('swapped places');
 
   // A result, then the points table.
   await page.getByRole('region', { name: 'Court 1' }).locator('button.pair').first().click();

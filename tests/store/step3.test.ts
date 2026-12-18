@@ -12,6 +12,7 @@ import {
   setWinner,
   startSession,
   swapInGame,
+  tradePlaces,
   toggleHere,
   updateSettings,
   UserError,
@@ -146,5 +147,41 @@ describe('court names', () => {
     expect(courtName({ courtNames: ['A', ''] }, 1)).toBe('A');
     expect(courtName({ courtNames: ['A', ''] }, 2)).toBe('2');
     expect(courtName({ courtNames: ['A'] }, 3)).toBe('3');
+  });
+});
+
+describe('swap players: always available', () => {
+  it('two players on the same court trade places, which changes partners', () => {
+    let s = session(8);
+    const g = currentSession(s)!.rounds[0].games[0];
+    const [a, b] = g.pairA;
+    const [c, d] = g.pairB;
+    s = tradePlaces(s, 1, a, c);
+    const after = currentSession(s)!.rounds[0].games[0];
+    expect(after.pairA).toEqual([c, b]);
+    expect(after.pairB).toEqual([a, d]);
+    expect(after.swaps).toEqual([{ out: a, in: c, exchange: true }]);
+  });
+
+  it('players on different courts can trade, but not partners, and not after a result', () => {
+    let s = session(8);
+    const [g1, g2] = currentSession(s)!.rounds[0].games;
+    expect(() => tradePlaces(s, 1, g1.pairA[0], g1.pairA[1])).toThrow(UserError);
+    s = tradePlaces(s, 1, g1.pairA[0], g2.pairB[1]);
+    const [n1, n2] = currentSession(s)!.rounds[0].games;
+    expect(n1.pairA[0]).toBe(g2.pairB[1]);
+    expect(n2.pairB[1]).toBe(g1.pairA[0]);
+    s = setWinner(s, 1, 1, 'A');
+    expect(() => tradePlaces(s, 1, n1.pairB[0], n2.pairA[0])).toThrow(/Clear the result/);
+  });
+
+  it('a player who arrives after the round was made can come in', () => {
+    let s = session(8);
+    s = addPlayer(s, 'Late', 'late');
+    s = toggleHere(s, 'late', T('19:40'));
+    const round = currentSession(s)!.rounds[0];
+    expect(availableToSwapIn(round, currentSession(s)!)).toEqual(['late']);
+    s = swapInGame(s, 1, 1, round.games[0].pairA[0], 'late', false, T('19:41'));
+    expect(currentSession(s)!.rounds[0].games[0].pairA[0]).toBe('late');
   });
 });

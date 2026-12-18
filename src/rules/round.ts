@@ -61,9 +61,12 @@ export function reshuffleRound(round: Round, previousRounds: Round[], rng: Rng, 
   }
   const playing = round.games.flatMap((g) => [...g.pairA, ...g.pairB]);
   const first = round.games[0];
+  // Treat this round's current partners as already used, so a reshuffle gives new partners
+  // whenever any other line-up allows it.
+  const history = buildHistory([...previousRounds, round]);
   const { games } = makePairs({
     playing,
-    history: buildHistory(previousRounds),
+    history,
     roundNumber: round.number,
     winPoints: first?.winPoints ?? 50,
     lossPoints: first?.lossPoints ?? -50,

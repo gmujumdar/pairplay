@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { ScreenProps } from '../app';
-import { availableToSwapIn, currentSession, makeRound, missingResults, reshuffle, setWinner } from '../store/actions';
+import { currentSession, makeRound, missingResults, reshuffle, setWinner } from '../store/actions';
 import { SwapScreen } from './Swap';
 import type { Game, Winner } from '../rules';
 import { capital, courtName, placeWord } from './words';
@@ -41,7 +41,6 @@ export function RoundScreen(props: ScreenProps) {
   }
 
   const locked = round.games.some((g) => g.winner !== null);
-  const canSwap = availableToSwapIn(round).length > 0;
   const onCourt = new Set(round.games.flatMap((g) => [...g.pairA, ...g.pairB]));
   const pick = (g: Game, w: Winner) => run((s) => setWinner(s, round.number, g.court, g.winner === w ? null : w));
 
@@ -92,7 +91,7 @@ export function RoundScreen(props: ScreenProps) {
               {g.winner === 'none' && <p class="hint">No result: 0 points for all four</p>}
               {g.swaps.map((x, i) => (
                 <p class="hint" key={i}>
-                  {name(x.in)} came in for {name(x.out)}
+                  {x.exchange ? `${name(x.out)} and ${name(x.in)} swapped places` : `${name(x.in)} came in for ${name(x.out)}`}
                 </p>
               ))}
             </div>
@@ -102,9 +101,9 @@ export function RoundScreen(props: ScreenProps) {
                 <button type="button" aria-pressed={g.winner === 'none'} onClick={() => pick(g, 'none')}>
                   {g.winner === 'none' ? 'Undo "no result"' : 'No result'}
                 </button>
-                {g.winner === null && canSwap && (
+                {g.winner === null && (
                   <button type="button" onClick={() => setSwapping(g.court)}>
-                    Swap a player
+                    Swap players
                   </button>
                 )}
               </div>

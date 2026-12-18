@@ -6,6 +6,8 @@ export type Winner = 'A' | 'B' | 'none' | null;
 export interface Swap {
   out: PlayerId;
   in: PlayerId;
+  /** True when two players already on court traded places (no one left the court). */
+  exchange?: boolean;
 }
 
 export interface Game {

@@ -104,6 +104,32 @@ describe('reshuffle', () => {
     expect(players(again)).toEqual(players(round));
   });
 
+  it('gives every player a new partner when possible, every time', () => {
+    const partners = (r: Round) => new Set(r.games.flatMap((g) => [g.pairA, g.pairB].map((p) => [...p].sort().join('+'))));
+    for (const n of [4, 5, 8, 9, 12]) {
+      for (let seed = 1; seed <= 50; seed++) {
+        const first = planRound({
+          players: names(n), courts: Math.floor(n / 4), previousRounds: [], sitCounts: {}, volunteers: [],
+          winPoints: 50, lossPoints: -50, rng: makeRng(seed),
+        }).round;
+        const again = reshuffleRound(first, [], makeRng(seed + 1000));
+        const before = partners(first);
+        for (const p of partners(again)) expect(before.has(p)).toBe(false);
+      }
+    }
+  });
+
+  it('after earlier rounds, still avoids the current partners when another choice exists', () => {
+    // 4 players, round 2: one split was used in round 1, one is on court now, one is left.
+    const r1: Round = { number: 1, games: [game(['a', 'b'], ['c', 'd'])], sittingOut: [] };
+    const r2: Round = { number: 2, games: [game(['a', 'c'], ['b', 'd'])], sittingOut: [] };
+    for (let seed = 1; seed <= 30; seed++) {
+      const again = reshuffleRound(r2, [r1], makeRng(seed));
+      const pairs = [again.games[0].pairA, again.games[0].pairB].map((p) => [...p].sort().join('+')).sort();
+      expect(pairs).toEqual(['a+d', 'b+c']);
+    }
+  });
+
   it('is locked once a result is entered', () => {
     const round = plan();
     round.games[0].winner = 'A';

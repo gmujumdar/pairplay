@@ -20,7 +20,7 @@ All courts start and finish each round together. The steps are:
 3. The organiser ticks players as they arrive. The app keeps this tick-in order, and the Players list shows players in that order (never alphabetical).
 4. Players who want a break can be marked “sit out next round” (volunteer): one tap on the Sit button on that player’s row.
 5. The organiser taps **Make round**. The app picks who sits out, then fills each court with two pairs.
-6. Before any result is entered, the organiser can tap **Reshuffle** if something looks wrong.
+6. Before any result is entered, the organiser can tap **Reshuffle** if something looks wrong. Reshuffle gives everyone new partners whenever any other line-up allows it.
 7. After the games, the organiser taps the winning pair on each court.
 8. Repeat from step 5 until the night ends. Players can join or leave between rounds.
 9. The organiser taps End session, shown at the top of the Tonight screen. If a backup is due, the app offers to save one, then shows the Points screen. Its rounds, results and points are saved.
@@ -75,7 +75,7 @@ Players can join or leave at any time; changes take effect from the next round.
 - **Arriving:** the organiser ticks the player in. The tick-in order is kept. Ticked before the first round means on time; after that means late.
 - **Joining late:** the player enters the pool for the next round. They are the latest arrival, so they are first in line to sit out, then follow the normal last-to-first order.
 - **Leaving:** the organiser marks the player as gone. They are left out of later rounds. Their points stay.
-- **Swapping mid-game:** if a player has to stop during a game (for example, injury), the organiser can swap in someone who is sitting out. The swapped-in player’s sit turn still counts.
+- **Swapping mid-game:** if a player has to stop during a game (for example, injury), the organiser can swap in someone who is sitting out or has just arrived. The swapped-in player’s sit turn still counts. Players can also trade places by choice: two players on the same court (changing partners) or on different courts. Swap is always offered for a game with no result yet, even when nobody is sitting out.
 - **Coming back:** the organiser ticks them in again. Their sit-out and partner history for the night is kept.
 
 ## Edge cases
@@ -143,3 +143,5 @@ Decided (Girish, 17 Dec 2026):
 13) **Partners and attendance (18 Dec 2026):** add a partner W/L grid (tonight and all time) and days attended per player. No best-pairs ranking. This replaces the earlier choice to leave out a win/loss record.
 
 14. **Court names (18 Dec 2026):** courts can be named in Settings, for example A, B. Names are used in order for courts 1, 2, and so on; a court with no name keeps its number.
+
+15) **Swap and reshuffle (18 Dec 2026, after first live test):** swap is always available before a result, including players trading places on a court or across courts, and late arrivals coming in. Reshuffle never gives back the same pairs when another line-up is possible.

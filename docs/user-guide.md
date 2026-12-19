@@ -1,6 +1,6 @@
 # PairPlay user guide
 
-Dec 18, 2026 · A copy of the [shared Claude doc](https://claude.ai/artifact/9KSeU7K6JR2ymmCA2WCpjV).
+Dec 18, 2026 · 
 
 ## Getting started
 

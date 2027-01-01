@@ -139,6 +139,37 @@ describe('Points: partners and days', () => {
   });
 });
 
+describe('Points: sorting', () => {
+  it('sorts by the heading tapped, turns round on a second tap, and keeps the place by total', async () => {
+    await startWith(['Divya', 'Ben', 'Asha', 'Chen']);
+    fireEvent.click(screen.getByRole('button', { name: /Make round 1/ }));
+    const court1 = await screen.findByRole('region', { name: 'Court 1' });
+    fireEvent.click(court1.querySelector('button.pair')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Points' }));
+
+    const column = (n: number) => [...document.querySelectorAll(`table.points tbody td:nth-child(${n})`)].map((td) => td.textContent);
+    const table = within(document.querySelector<HTMLElement>('table.points')!);
+    const heading = (name: string) => table.getByRole('columnheader', { name });
+    const usual = column(2);
+    expect(column(1)).toEqual(['1', '2', '3', '4']);
+    expect(heading('Total').getAttribute('aria-sort')).toBe('descending');
+
+    fireEvent.click(within(heading('Player')).getByRole('button'));
+    expect(column(2)).toEqual(['Asha', 'Ben', 'Chen', 'Divya']);
+    expect(heading('Player').getAttribute('aria-sort')).toBe('ascending');
+    expect(heading('Total').getAttribute('aria-sort')).toBeNull();
+    expect(column(1)).toEqual(['Asha', 'Ben', 'Chen', 'Divya'].map((n) => String(usual.indexOf(n) + 1)));
+
+    fireEvent.click(within(heading('Player')).getByRole('button'));
+    expect(column(2)).toEqual(['Divya', 'Chen', 'Ben', 'Asha']);
+
+    fireEvent.click(within(heading('Tonight')).getByRole('button'));
+    expect(column(4)).toEqual(['+50', '+50', '−50', '−50']);
+    fireEvent.click(within(heading('Tonight')).getByRole('button'));
+    expect(column(4)).toEqual(['−50', '−50', '+50', '+50']);
+  });
+});
+
 describe('End session', () => {
   it('is shown at the top while a session runs, asks before ending, then shows points', async () => {
     const storage = await startWith(['Asha', 'Ben', 'Chen', 'Divya']);

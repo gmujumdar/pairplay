@@ -335,6 +335,26 @@ export function pointsTable(state: AppState): PointsRow[] {
     .sort((a, b) => b.allTime.points - a.allTime.points || b.tonight.points - a.tonight.points || a.player.name.localeCompare(b.player.name));
 }
 
+export type PointsColumn = 'name' | 'played' | 'tonight' | 'playedAll' | 'days' | 'total';
+export type PointsSort = { column: PointsColumn; reversed: boolean };
+
+/**
+ * Re-orders the points table by one column: names A to Z, numbers highest first, or the other way
+ * round when reversed. Players who are level stay in the usual order (highest total first).
+ */
+export function sortPoints(rows: PointsRow[], days: Map<PlayerId, number>, { column, reversed }: PointsSort): PointsRow[] {
+  const number = (r: PointsRow): number => {
+    if (column === 'played') return r.tonight.played;
+    if (column === 'tonight') return r.tonight.points;
+    if (column === 'playedAll') return r.allTime.played;
+    if (column === 'days') return days.get(r.player.id) ?? 0;
+    return r.allTime.points;
+  };
+  const compare = (a: PointsRow, b: PointsRow) =>
+    column === 'name' ? a.player.name.localeCompare(b.player.name) : number(b) - number(a);
+  return [...rows].sort((a, b) => (reversed ? compare(b, a) : compare(a, b)));
+}
+
 export function markBackedUp(state: AppState, now: Date): AppState {
   return { ...state, lastBackupAt: now.toISOString(), runningAtBackup: state.currentSessionId };
 }

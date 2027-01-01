@@ -30,7 +30,8 @@ export interface Session {
   ended: boolean;
 }
 
-export type Sport = 'badminton' | 'tennis' | 'pickleball' | 'padel' | 'table-tennis';
+export const sports = ['badminton', 'tennis', 'pickleball', 'padel', 'table-tennis'] as const;
+export type Sport = (typeof sports)[number];
 
 export interface Settings {
   sport: Sport;

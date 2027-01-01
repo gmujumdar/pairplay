@@ -5,6 +5,8 @@ import { emptyState, type AppState } from '../store/types';
 export interface Storage {
   load(): Promise<AppState>;
   save(state: AppState): Promise<void>;
+  /** Whether the browser agreed not to clear the data by itself. null = it didn't say. */
+  isProtected(): Promise<boolean | null>;
 }
 
 const KEY = 'state';
@@ -27,10 +29,11 @@ export function upgrade(raw: unknown): AppState {
 export function browserStorage(): Storage {
   const store = createStore('pairplay', 'data');
   // Ask the browser not to clear our data when space runs low. Not all browsers agree.
-  navigator.storage?.persist?.().catch(() => undefined);
+  const asked: Promise<boolean | null> = navigator.storage?.persist?.().catch(() => null) ?? Promise.resolve(null);
   return {
     load: async () => upgrade(await get(KEY, store)),
     save: (state) => set(KEY, state, store),
+    isProtected: () => asked,
   };
 }
 
@@ -44,5 +47,6 @@ export function memoryStorage(initial: AppState = emptyState()): Storage & { sav
     save: async (state) => {
       box.saved = structuredClone(state);
     },
+    isProtected: async () => true,
   };
 }

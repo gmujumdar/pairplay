@@ -112,9 +112,15 @@ Settings apply to every session on this phone.
 
 **Why back up.** All data lives on this phone only. If the phone is lost, reset, or the browser data is cleared, everything is gone unless you have a backup file.
 
+**Is my data protected?** Under the backup buttons, the app says whether your browser agreed to keep your data. Safari can clear a site’s data if you don’t tap in it for seven days of Safari use. If the app says your data may be cleared, save a backup after every session.
+
 **Save a backup.** Go to **Settings > Backup** and tap **Save backup file**. A file named like `pairplay-backup-2026-12-18.json` downloads. Keep it somewhere safe, such as Google Drive or a WhatsApp message to yourself. A dot on the Settings tab means a backup is due.
 
 **Restore or move to a new phone.** Open the app on the new phone, go to **Settings > Backup**, tap **Restore** and pick the backup file. This replaces everything on that phone with the backup, and can’t be undone.
+
+If a backup file is damaged or incomplete, the app refuses it and changes nothing.
+
+**App version.** The version number is at the very bottom of Settings. This guide is for version 1.0.0. The number goes up with every change, so mention it when you report a problem. If you see an older number than expected, close the page and open it again.
 
 ## Quick fixes
 
@@ -127,3 +133,5 @@ Settings apply to every session on this phone.
 | A player is missing from Tonight | They may be hidden. Go to **Settings > Players** and tap **Show** |
 | “Already on the list” when adding a name | Add an initial to tell them apart, such as “Rahul K” |
 | Points look wrong for a game | Go back to that round with the **‹** arrow and fix the winner |
+| “This backup file is damaged or incomplete” | Nothing was changed. Try another copy of the file, or an older backup |
+| Settings says the browser may clear your data | Save a backup after every session |

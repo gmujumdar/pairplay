@@ -123,6 +123,39 @@ describe('backup', () => {
     expect(() => readBackup('{"app":"pairplay","format":9,"data":{}}')).toThrow(/newer version/);
   });
 
+  it('refuses damaged or incomplete files', () => {
+    const good = JSON.parse(makeBackup(setWinner(session(9), 1, 1, 'B'), T('22:00')).text);
+    expect(() => readBackup(JSON.stringify(good))).not.toThrow();
+    const broken: [string, (f: typeof good) => void][] = [
+      ['no data', (f) => delete f.data],
+      ['empty data', (f) => (f.data = {})],
+      ['data is null', (f) => (f.data = null)],
+      ['players missing', (f) => delete f.data.players],
+      ['sessions missing', (f) => delete f.data.sessions],
+      ['a player who played is missing', (f) => f.data.players.pop()],
+      ['same player twice', (f) => f.data.players.push(f.data.players[0])],
+      ['a round without games', (f) => delete f.data.sessions[0].rounds[0].games],
+      ['an unknown winner', (f) => (f.data.sessions[0].rounds[0].games[0].winner = 'C')],
+      ['points that are not a number', (f) => (f.data.sessions[0].rounds[0].games[0].winPoints = null)],
+      ['a bad date', (f) => (f.data.sessions[0].startedAt = 'yesterday')],
+      ['settings missing', (f) => delete f.data.settings],
+      ['a bad setting', (f) => (f.data.settings.usualCourts = 0)],
+    ];
+    for (const [what, damage] of broken) {
+      const copy = structuredClone(good);
+      damage(copy);
+      expect(() => readBackup(JSON.stringify(copy)), what).toThrow(/damaged or incomplete/);
+    }
+    // A file cut off half way.
+    expect(() => readBackup(JSON.stringify(good).slice(0, 500))).toThrow(BackupError);
+  });
+
+  it('reads files from before court names were added', () => {
+    const file = JSON.parse(makeBackup(session(8), T('22:00')).text);
+    delete file.data.settings.courtNames;
+    expect(readBackup(JSON.stringify(file)).settings.courtNames).toEqual([]);
+  });
+
   it('reminds when the last backup is too old', () => {
     let s = session(8);
     expect(backupDue(s, T('22:00'))).toBe(true);

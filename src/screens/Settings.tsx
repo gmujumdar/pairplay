@@ -1,10 +1,11 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { ScreenProps } from '../app';
 import { markBackedUp, renamePlayer, setHidden, updateSettings } from '../store/actions';
 import { dateIn, formatDay } from '../store/time';
 import type { Player, Settings, Sport } from '../store/types';
 import type { Run } from '../app';
 import { BackupError, downloadBackup, makeBackup, readBackup } from '../storage/backup';
+import { APP_VERSION } from '../version';
 import { capital, placeWord } from './words';
 
 const sports: [Sport, string][] = [
@@ -26,7 +27,7 @@ const zones: [string, string][] = [
   ['UTC', 'UTC'],
 ];
 
-export function SettingsScreen({ state, run, now }: ScreenProps) {
+export function SettingsScreen({ state, run, now, storage }: ScreenProps) {
   const s = state.settings;
   const set = (change: Partial<Settings>) => run((st) => updateSettings(st, change));
   const [status, setStatus] = useState<string | null>(null);
@@ -98,6 +99,7 @@ export function SettingsScreen({ state, run, now }: ScreenProps) {
                 <input type="file" accept="application/json,.json" class="sr-only" onChange={restore} />
               </label>
             </div>
+            <Protection storage={storage} />
             {status && (
               <p class="hint pad" role="status">
                 {status}
@@ -203,10 +205,28 @@ export function SettingsScreen({ state, run, now }: ScreenProps) {
 
         <p class="about">
           <b>PairPlay</b> · Fair play, every pair.
+          <br />
+          Version {APP_VERSION}
         </p>
       </main>
     </>
   );
+}
+
+/** Its own component, so a late answer redraws only this line and not a field being typed in. */
+function Protection({ storage }: Pick<ScreenProps, 'storage'>) {
+  const [answer, setAnswer] = useState<boolean | null | undefined>(undefined);
+  useEffect(() => {
+    storage.isProtected().then(setAnswer);
+  }, [storage]);
+  return <p class="hint pad">{protectionText(answer)}</p>;
+}
+
+/** What the browser answered when asked to keep the data. Nothing is shown until it answers. */
+function protectionText(answer: boolean | null | undefined): string {
+  if (answer === undefined) return '';
+  if (answer) return 'This browser agreed to keep your data. Still save a backup now and then.';
+  return 'This browser may clear your data if you don’t use PairPlay for a while. Save a backup after every session.';
 }
 
 function RosterRow({ player, run }: { player: Player; run: Run }) {

@@ -78,6 +78,44 @@ Players can join or leave at any time; changes take effect from the next round.
 - **Swapping mid-game:** if a player has to stop during a game (for example, injury), the organiser can swap in someone who is sitting out or has just arrived. The swapped-in player’s sit turn still counts. Players can also trade places by choice: two players on the same court (changing partners) or on different courts. Swap is always offered for a game with no result yet, even when nobody is sitting out.
 - **Coming back:** the organiser ticks them in again. Their sit-out and partner history for the night is kept.
 
+## Groups, backup and reset
+
+Added 1 Jan 2027. **Built in steps: refusing damaged backup files is in version 1.0.0; the rest comes next.** An organiser who runs more than one group, for example two badminton groups and a pickleball group, keeps each one separate in the same app.
+
+**Groups**
+
+- Each group has its own players, sessions, points and partner table.
+- Each group has its own sport, win and loss points, usual number of courts and court names. Time zone, time format and the backup reminder are shared by all groups.
+- Player lists are separate. Someone who plays in two groups is in both lists, and their points never combine.
+- The group name shows in the top band in place of the tagline. Tapping it opens the list of groups, to switch or add one. The tagline stays at the bottom of Settings.
+- Groups cannot be switched while a session is running. The organiser ends the session first.
+- A new group can start with an empty list or copy the names from another group. Copied players start at 0 points.
+- Data saved before this feature becomes the first group. Nothing is lost.
+
+**Backup and restore**
+
+- The organiser chooses to back up this group only, or everything.
+- Restore shows the groups in the file, and the organiser picks which to bring back. Groups not picked stay as they are.
+- Backup files made before groups existed can still be restored, as one group.
+- A damaged or incomplete file is refused, and nothing on the phone changes.
+
+**Reset**
+
+- The organiser chooses to reset this group only, or everything.
+- Reset removes all players, sessions and points in what was chosen, and puts settings back to their defaults. There is no option to keep the players.
+- The app suggests a backup first but does not force it. It shows the date of the last backup and how many sessions since then would be lost.
+- To confirm, the organiser types the group’s name, or RESET for everything. Without a backup, a reset cannot be undone.
+- Adding a group, restore and reset are also blocked while a session is running.
+
+After one group is reset, it stays in the list, empty, ready to start fresh. It keeps only its name and sport. Resetting everything leaves one empty group.
+
+**Delete group**
+
+- A separate choice in Settings, below Reset. It removes the open group from the list, with everything in it.
+- It works like reset: a backup is suggested, the organiser types the group’s name to confirm, and it is blocked while a session is running.
+- It is not offered when there is only one group; use Reset instead.
+- Afterwards the app opens another group.
+
 ## Edge cases
 
 | Situation | What the app does |
@@ -93,6 +131,8 @@ Players can join or leave at any time; changes take effect from the next round.
 | Repeat partners or opponents can’t be avoided | Picks the least repeated, least recent pairs (see Pairing rules). |
 | Two players with the same name | The app asks for a different name, e.g. “Raj K”. |
 | Phone screen refreshed or app closed | The session continues where it left off. |
+| Organiser tries to switch group during a session (planned) | The app says to end the session first. |
+| Everything is reset (planned) | The app starts again with one empty group. |
 
 ## Technical approach
 
@@ -145,3 +185,11 @@ Decided (Girish, 17 Dec 2026):
 14. **Court names (18 Dec 2026):** courts can be named in Settings, for example A, B. Names are used in order for courts 1, 2, and so on; a court with no name keeps its number.
 
 15) **Swap and reshuffle (18 Dec 2026, after first live test):** swap is always available before a result, including players trading places on a court or across courts, and late arrivals coming in. Reshuffle never gives back the same pairs when another line-up is possible.
+
+16. **Groups (1 Jan 2027):** each group has its own player list, even if a few players overlap. Switching groups is not allowed while a session is running. The group name replaces the tagline in the top band.
+17. **Backup (1 Jan 2027):** back up one group only, or everything.
+18. **Reset (1 Jan 2027):** removes everything in what was chosen, with no option to keep players. A group that is reset stays in the list, empty. A backup is suggested, not forced. The organiser must type a confirmation.
+
+19) **Delete group (1 Jan 2027):** a separate button in Settings, below Reset. Not offered when there is only one group. A reset group keeps its name and sport.
+
+20. **App version (1 Jan 2027):** the version shows at the bottom of Settings, so it is clear what is being tested. It starts at 1.0.0 and goes up with every change to the app.

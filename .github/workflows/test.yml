@@ -10,6 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: App changes need a new version
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet "origin/$GITHUB_BASE_REF...HEAD" -- src index.html public; then
+            echo "No app change."
+          else
+            old=$(git show "origin/$GITHUB_BASE_REF:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
+            new=$(node -p 'require("./package.json").version')
+            echo "main: $old, this change: $new"
+            highest=$(printf '%s\n' "$old" "$new" | sort -V | tail -1)
+            if [ "$old" = "$new" ] || [ "$highest" != "$new" ]; then
+              echo "::error::The app changed, so raise the version in package.json (run: npm version minor --no-git-tag-version)."
+              exit 1
+            fi
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22

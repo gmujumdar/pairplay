@@ -30,20 +30,22 @@ export function ResetScreen(props: ScreenProps) {
 }
 
 export function DeleteGroupScreen(props: ScreenProps) {
-  const { group, runPhone, goTo } = props;
+  const { phone, group, runPhone, goTo } = props;
+  const only = phone.groups.length === 1;
   return (
     <>
       <PageHeader title="Delete group" sub={`Removes ${group.name} from the list`} cancel={() => goTo('settings')} />
       <main class="screen single">
         <p class="hint">
-          Its players, sessions, points and settings are removed too. Your other groups are not touched. To keep the group and start fresh, use Reset.
+          Its players, sessions, points and settings are removed too.{' '}
+          {only ? 'This is your only group, so the app then starts with a new, empty one.' : 'Your other groups are not touched.'} To keep the group and start fresh, use Reset.
         </p>
         <ConfirmClear
           {...props}
           target={group}
           action={`Delete ${group.name}`}
           onConfirm={() => {
-            if (runPhone((p) => deleteGroup(p, group.id))) goTo('players');
+            if (runPhone((p) => deleteGroup(p, group.id, newId))) goTo('players');
           }}
         />
       </main>

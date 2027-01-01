@@ -143,11 +143,6 @@ test('reset and delete ask for the name, and touch only what was chosen', async 
   await page.reload();
   await expect(page.getByText('Asha')).toBeVisible();
 
-  // Only one group: no Delete group.
-  await button(page, 'Settings').click();
-  await expect(button(page, 'Reset…')).toBeVisible();
-  await expect(button(page, 'Delete…')).toHaveCount(0);
-
   await button(page, /^Group: /).click();
   await button(page, '+ New group').click();
   await page.getByLabel('Group name').fill('Pickleball');
@@ -220,4 +215,31 @@ test('reset and delete ask for the name, and touch only what was chosen', async 
   await page.reload();
   await button(page, /^Group: /).click();
   await expect(button(page, /^Pickleball/)).toHaveCount(0);
+});
+
+test('deleting the only group leaves a new empty one, and its backup brings it back', async ({ page }, info) => {
+  await page.goto('./');
+  await addPlayers(page, ['Asha']);
+  await button(page, 'Settings').click();
+  await page.getByLabel('Group name').fill('Tuesday');
+  await button(page, 'Save').click();
+  await button(page, 'Delete…').click();
+  await expect(page.getByText(/This is your only group/)).toBeVisible();
+  const waiting = page.waitForEvent('download');
+  await button(page, 'Save backup file').click();
+  const file = info.outputPath('only.json');
+  await (await waiting).saveAs(file);
+  await page.getByLabel('Type Tuesday to confirm').fill('Tuesday');
+  await page.screenshot({ path: `test-results/${info.project.name}-delete-only.png` });
+  await button(page, 'Delete Tuesday').click();
+  await expect(button(page, /^Group: My group/)).toBeVisible();
+  await expect(page.getByText('Asha')).toHaveCount(0);
+
+  await button(page, 'Settings').click();
+  await page.getByLabel('Restore', { exact: true }).setInputFiles(file);
+  await button(page, 'Restore 1 group').click();
+  await expect(button(page, /^Group: Tuesday/)).toBeVisible();
+  await expect(page.getByText('Asha')).toBeVisible();
+  await button(page, /^Group: /).click();
+  await expect(button(page, /^My group/)).toHaveCount(0);
 });

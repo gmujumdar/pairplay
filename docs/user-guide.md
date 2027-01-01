@@ -120,7 +120,7 @@ Settings apply to every session on this phone.
 
 If a backup file is damaged or incomplete, the app refuses it and changes nothing.
 
-**App version.** The version number is at the very bottom of Settings. Mention it when you report a problem.
+**App version.** The version number is at the very bottom of Settings. This guide is for version 1.0.0. The number goes up with every change, so mention it when you report a problem. If you see an older number than expected, close the page and open it again.
 
 ## Quick fixes
 
@@ -133,3 +133,5 @@ If a backup file is damaged or incomplete, the app refuses it and changes nothin
 | A player is missing from Tonight | They may be hidden. Go to **Settings > Players** and tap **Show** |
 | “Already on the list” when adding a name | Add an initial to tell them apart, such as “Rahul K” |
 | Points look wrong for a game | Go back to that round with the **‹** arrow and fix the winner |
+| “This backup file is damaged or incomplete” | Nothing was changed. Try another copy of the file, or an older backup |
+| Settings says the browser may clear your data | Save a backup after every session |

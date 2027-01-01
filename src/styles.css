@@ -162,6 +162,10 @@ button:disabled { cursor: default; }
 .points .up { color: var(--navy); }
 .points .down { color: var(--red); }
 .points .wide { display: none; }
+/* Phones: tighter columns, so the table also fits when the phone's own font is a wide one. */
+@media (max-width: 599px) {
+  .points th, .points td { padding-left: 4px; padding-right: 4px; }
+}
 
 /* Partners grid: names fixed on the left, scrolls sideways on a phone. */
 .partners { margin-top: 20px; }

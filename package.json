@@ -1,7 +1,7 @@
 {
   "name": "pairplay",
   "private": true,
-  "version": "0.3.0",
+  "version": "1.0.0",
   "description": "Fair doubles pairings for group sessions. Fair play, every pair.",
   "type": "module",
   "scripts": {

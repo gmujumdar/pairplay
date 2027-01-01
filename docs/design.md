@@ -110,7 +110,7 @@ All data stays on the one device, in the browser’s IndexedDB storage.
 
 ## Groups, backup and reset
 
-Added 1 Jan 2027. **Built in steps: safer backup and groups are in version 0.3.0; reset and delete come last, in version 1.0.0.** The sections above describe the app before groups; this section says what changes. Mock-ups: [groups and reset screens](https://claude.ai/artifact/7FonxHtXKeQikbQQLmq8fa).
+Added 1 Jan 2027. **All of this is in version 1.0.0.** The sections above describe the app before groups; this section says what changes. Mock-ups: [groups and reset screens](https://claude.ai/artifact/7FonxHtXKeQikbQQLmq8fa).
 
 ### Data
 
@@ -195,7 +195,7 @@ Every change is checked automatically before it goes live.
 - **Screen tests (Playwright):** a full session run through at 360 px and 1280 px wide, including tick-in order, a swap, points, settings and a backup download.
 - **Release:** code lives in a public GitHub repo. A change goes in through a pull request; GitHub Actions runs all tests, then publishes to GitHub Pages when the change is merged.
 
-**App version:** kept in `package.json` and shown at the bottom of Settings. A new feature raises the middle number (0.3.0 to 0.4.0); a fix raises the last one (0.3.0 to 0.3.1). The tests on a pull request fail if the app changed and the version did not go up. Version 1.0.0 is for when groups, reset and delete are all done. The first step was published as 1.0.0 too early, so the number went back once, to 0.3.0.
+**App version:** kept in `package.json` and shown at the bottom of Settings. A new feature raises the middle number (1.0.0 to 1.1.0); a fix raises the last one (1.0.0 to 1.0.1). The tests on a pull request fail if the app changed and the version did not go up. Version 1.0.0 is the first with groups, reset and delete. The first step was also published as 1.0.0 for a short time on 1 January 2027, by mistake; groups then went out as 0.3.0.
 
 ## Code folder layout
 
@@ -230,7 +230,7 @@ Set-up done before step 1: created the GitHub repo `pairplay` and turned on GitH
 
 Status on 17 Dec 2026: steps 1 to 3 are done and live at https://gmujumdar.github.io/pairplay/ (repo gmujumdar/pairplay). Step 4 is next. This doc and the requirements doc are also kept in the repo under `docs/`.
 
-**Groups, backup and reset (planned 1 Jan 2027).** Three parts, each reviewed before the next:
+**Groups, backup and reset (1 Jan 2027, all built).** Three parts, each reviewed before the next:
 
 1. **Safer backup:** refuse damaged files, and show in Settings whether the browser protects the data.
 2. **Groups:** move today’s data, add the group screens, and back up or restore one group or everything.

@@ -106,7 +106,7 @@ const store = (page: Page, action: 'keys' | 'old-version') =>
           const tx = open.result.transaction('data', 'readwrite');
           const data = tx.objectStore('data');
           if (action === 'old-version') {
-            // What version 0.2.0 and older saved.
+            // What versions before groups saved.
             data.clear();
             data.put({ format: 1, players: [{ id: 'p1', name: 'Asha', hidden: false }], sessions: [], currentSessionId: null, settings: { sport: 'tennis' }, lastBackupAt: null }, 'state');
           }
@@ -133,4 +133,91 @@ test('data from before groups becomes the first group', async ({ page }) => {
   await expect(page.getByText('Asha')).toBeVisible();
   // The old copy is kept as a safety net.
   expect(await store(page, 'keys')).toEqual(['phone', 'state']);
+});
+
+test('reset and delete ask for the name, and touch only what was chosen', async ({ page }, info) => {
+  const shot = (name: string) => page.screenshot({ path: `test-results/${info.project.name}-${name}.png`, fullPage: true });
+  await page.goto('./');
+  await expect(page.getByLabel('New player name')).toBeVisible();
+  await store(page, 'old-version');
+  await page.reload();
+  await expect(page.getByText('Asha')).toBeVisible();
+
+  // Only one group: no Delete group.
+  await button(page, 'Settings').click();
+  await expect(button(page, 'Reset…')).toBeVisible();
+  await expect(button(page, 'Delete…')).toHaveCount(0);
+
+  await button(page, /^Group: /).click();
+  await button(page, '+ New group').click();
+  await page.getByLabel('Group name').fill('Pickleball');
+  await button(page, 'Create group').click();
+  await addPlayers(page, ['Chen']);
+
+  // Blocked during a session.
+  await page.getByLabel('Chen is here').check();
+  await button(page, 'Settings').click();
+  await button(page, 'Reset…').click();
+  await expect(page.getByRole('alert')).toContainText('End this session first to reset.');
+  await button(page, 'Delete…').click();
+  await expect(page.getByRole('alert')).toContainText('End this session first to delete a group.');
+  await button(page, 'Tonight').click();
+  page.once('dialog', (d) => d.accept());
+  await button(page, 'End session').click();
+
+  // Delete Pickleball: the wrong name does nothing, and a backup is offered.
+  await button(page, 'Settings').click();
+  await shot('clear-data');
+  await button(page, 'Delete…').click();
+  await expect(page.getByText('Save a backup first?')).toBeVisible();
+  await page.getByLabel('Type Pickleball to confirm').fill('Pickle');
+  await expect(button(page, 'Delete Pickleball')).toBeDisabled();
+  const waiting = page.waitForEvent('download');
+  await button(page, 'Save backup file').click();
+  const file = info.outputPath('deleted.json');
+  await (await waiting).saveAs(file);
+  await page.getByLabel('Type Pickleball to confirm').fill(' pickleball ');
+  await shot('delete');
+  await noSidewaysScroll(page);
+  await button(page, 'Delete Pickleball').click();
+  await expect(button(page, /^Group: My group/)).toBeVisible();
+  await expect(page.getByText('Asha')).toBeVisible();
+
+  // Its backup brings it back.
+  await button(page, 'Settings').click();
+  await page.getByLabel('Restore', { exact: true }).setInputFiles(file);
+  await button(page, 'Restore 1 group').click();
+  await expect(button(page, /^Group: Pickleball/)).toBeVisible();
+  await expect(page.getByText('Chen')).toBeVisible();
+
+  // Reset My group only: it stays in the list, empty, and the old safety copy goes too.
+  await button(page, /^Group: /).click();
+  await button(page, /^My group/).click();
+  await button(page, 'Settings').click();
+  await button(page, 'Reset…').click();
+  await shot('reset');
+  await noSidewaysScroll(page);
+  await page.getByLabel('Type My group to confirm').fill('My group');
+  await button(page, 'Reset My group').click();
+  await expect(page.getByText('Asha')).toHaveCount(0);
+  await expect.poll(() => store(page, 'keys')).toEqual(['phone']);
+  await page.reload();
+  await expect(button(page, /^Group: My group/)).toBeVisible();
+  await expect(page.getByText('Asha')).toHaveCount(0);
+  await button(page, /^Group: /).click();
+  await expect(button(page, /^Pickleball.*1 player/)).toBeVisible();
+  await button(page, 'Cancel').click();
+
+  // Reset everything.
+  await button(page, 'Settings').click();
+  await button(page, 'Reset…').click();
+  await page.getByLabel(/^Everything/).check();
+  await shot('reset-all');
+  await page.getByLabel('Type RESET to confirm').fill('reset');
+  await button(page, 'Reset everything').click();
+  await expect(button(page, /^Group: My group/)).toBeVisible();
+  await expect.poll(() => savedText(page)).not.toContain('Chen');
+  await page.reload();
+  await button(page, /^Group: /).click();
+  await expect(button(page, /^Pickleball/)).toHaveCount(0);
 });

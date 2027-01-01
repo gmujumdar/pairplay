@@ -21,8 +21,6 @@ jobs:
             old=$(git show "origin/$GITHUB_BASE_REF:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
             new=$(node -p 'require("./package.json").version')
             echo "main: $old, this change: $new"
-            # One time only: step 1 went out as 1.0.0 too early, so groups goes back to 0.3.0.
-            if [ "$old" = "1.0.0" ] && [ "$new" = "0.3.0" ]; then exit 0; fi
             highest=$(printf '%s\n' "$old" "$new" | sort -V | tail -1)
             if [ "$old" = "$new" ] || [ "$highest" != "$new" ]; then
               echo "::error::The app changed, so raise the version in package.json (run: npm version minor --no-git-tag-version)."

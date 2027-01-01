@@ -80,7 +80,7 @@ Players can join or leave at any time; changes take effect from the next round.
 
 ## Groups, backup and reset
 
-Added 1 Jan 2027. **Built in steps: groups, backup and restore are in version 0.3.0; reset and delete come last, in version 1.0.0.** An organiser who runs more than one group, for example two badminton groups and a pickleball group, keeps each one separate in the same app.
+Added 1 Jan 2027. **All of this is in version 1.0.0.** An organiser who runs more than one group, for example two badminton groups and a pickleball group, keeps each one separate in the same app.
 
 **Groups**
 
@@ -132,7 +132,7 @@ After one group is reset, it stays in the list, empty, ready to start fresh. It 
 | Two players with the same name | The app asks for a different name, e.g. “Raj K”. |
 | Phone screen refreshed or app closed | The session continues where it left off. |
 | Organiser tries to switch group during a session | The app says to end the session first. |
-| Everything is reset (planned) | The app starts again with one empty group. |
+| Everything is reset | The app starts again with one empty group. |
 
 ## Technical approach
 
@@ -192,4 +192,4 @@ Decided (Girish, 17 Dec 2026):
 
 19) **Delete group (1 Jan 2027):** a separate button in Settings, below Reset. Not offered when there is only one group. A reset group keeps its name and sport.
 
-20. **App version (1 Jan 2027):** the version shows at the bottom of Settings, so it is clear what is being tested. It goes up with every change to the app, and becomes 1.0.0 when groups, reset and delete are all done.
+20. **App version (1 Jan 2027):** the version shows at the bottom of Settings, so it is clear what is being tested. It goes up with every change to the app. Version 1.0.0 is the first with groups, reset and delete.

@@ -9,6 +9,8 @@ import {
   makeRound,
   markBackedUp,
   pointsTable,
+  sortPoints,
+  type PointsColumn,
   setWinner,
   startSession,
   swapInGame,
@@ -53,6 +55,33 @@ describe('swap a player', () => {
     expect(() => swapInGame(s, 1, 2, round.games[1].pairA[0], onCourt, false, T('19:30'))).toThrow(UserError);
     s = setWinner(s, 1, 2, 'A');
     expect(() => swapInGame(s, 1, 2, round.games[1].pairA[0], round.sittingOut[0].player, false, T('19:30'))).toThrow(/Clear the result/);
+  });
+});
+
+describe('sorting the points table', () => {
+  const stats = (points: number, played: number) => ({ points, played, won: 0, lost: 0 });
+  const row = (id: string, tonight: [number, number], allTime: [number, number]) => ({
+    player: { ...session(4).players[0], id, name: id },
+    tonight: stats(...tonight),
+    allTime: stats(...allTime),
+  });
+  // In the usual order: highest total first.
+  const rows = [row('Chen', [-50, 1], [200, 4]), row('Asha', [50, 3], [100, 9]), row('Ben', [50, 2], [0, 6])];
+  const days = new Map([['Chen', 2], ['Asha', 5]]);
+  const order = (column: PointsColumn, reversed = false) => sortPoints(rows, days, { column, reversed }).map((r) => r.player.name);
+
+  it('puts names A to Z and numbers highest first, and the other way round when reversed', () => {
+    expect(order('name')).toEqual(['Asha', 'Ben', 'Chen']);
+    expect(order('played')).toEqual(['Asha', 'Ben', 'Chen']);
+    expect(order('playedAll')).toEqual(['Asha', 'Ben', 'Chen']);
+    expect(order('days')).toEqual(['Asha', 'Chen', 'Ben']);
+    expect(order('total')).toEqual(['Chen', 'Asha', 'Ben']);
+    expect(order('total', true)).toEqual(['Ben', 'Asha', 'Chen']);
+  });
+
+  it('keeps players who are level in the usual order, both ways', () => {
+    expect(order('tonight')).toEqual(['Asha', 'Ben', 'Chen']);
+    expect(order('tonight', true)).toEqual(['Chen', 'Asha', 'Ben']);
   });
 });
 

@@ -1,14 +1,19 @@
 import { useState } from 'preact/hooks';
 import type { ScreenProps } from '../app';
-import { currentSession, daysAttended, partnerGrid, pointsTable } from '../store/actions';
+import { currentSession, daysAttended, partnerGrid, pointsTable, sortPoints, type PointsColumn, type PointsSort } from '../store/actions';
 import { formatDay, dateIn } from '../store/time';
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 const tone = (n: number) => (n > 0 ? 'up' : n < 0 ? 'down' : '');
 
 export function PointsScreen({ state, goTo }: ScreenProps) {
-  const rows = pointsTable(state);
+  const [sort, setSort] = useState<PointsSort>({ column: 'total', reversed: false });
+  const ranked = pointsTable(state);
   const days = daysAttended(state);
+  // The # column is always the place by total points, whatever the table is sorted by.
+  const place = new Map(ranked.map((r, i) => [r.player.id, i + 1]));
+  const rows = sortPoints(ranked, days, sort);
+  const heading = { sort, onSort: setSort };
   const session = currentSession(state);
   const { winPoints, lossPoints, timeZone } = state.settings;
   const last = state.lastBackupAt ? formatDay(dateIn(timeZone, new Date(state.lastBackupAt))) : null;
@@ -32,22 +37,22 @@ export function PointsScreen({ state, goTo }: ScreenProps) {
               <thead>
                 <tr>
                   <th scope="col" class="rank">#</th>
-                  <th scope="col" class="left">Player</th>
-                  <th scope="col">{session ? 'Played' : 'Played (all)'}</th>
-                  {session && <th scope="col">Tonight</th>}
-                  <th scope="col" class="wide">Played (all)</th>
-                  <th scope="col">Days</th>
-                  <th scope="col">Total</th>
+                  <SortHeading {...heading} column="name" label="Player" class="left" />
+                  {session && <SortHeading {...heading} column="played" label="Played" />}
+                  {session && <SortHeading {...heading} column="tonight" label="Tonight" />}
+                  <SortHeading {...heading} column="playedAll" label="Played (all)" class={session ? 'wide' : ''} />
+                  <SortHeading {...heading} column="days" label="Days" />
+                  <SortHeading {...heading} column="total" label="Total" />
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r, i) => (
+                {rows.map((r) => (
                   <tr key={r.player.id}>
-                    <td class="rank">{i + 1}</td>
+                    <td class="rank">{place.get(r.player.id)}</td>
                     <td class="left">{r.player.name}</td>
-                    <td>{session ? r.tonight.played : r.allTime.played}</td>
+                    {session && <td>{r.tonight.played}</td>}
                     {session && <td class={tone(r.tonight.points)}>{signed(r.tonight.points)}</td>}
-                    <td class="wide">{r.allTime.played}</td>
+                    <td class={session ? 'wide' : ''}>{r.allTime.played}</td>
                     <td>{days.get(r.player.id) ?? 0}</td>
                     <td class={`total ${tone(r.allTime.points)}`}>{signed(r.allTime.points)}</td>
                   </tr>
@@ -65,6 +70,30 @@ export function PointsScreen({ state, goTo }: ScreenProps) {
         </p>
       </main>
     </>
+  );
+}
+
+/** A column heading that sorts the table. A second tap on the same heading turns the order round. */
+function SortHeading(props: {
+  column: PointsColumn;
+  label: string;
+  class?: string;
+  sort: PointsSort;
+  onSort: (sort: PointsSort) => void;
+}) {
+  const { column, label, sort, onSort } = props;
+  const active = sort.column === column;
+  // Names start A to Z (going up); numbers start highest first (going down).
+  const up = (column === 'name') !== sort.reversed;
+  return (
+    <th scope="col" class={props.class} aria-sort={active ? (up ? 'ascending' : 'descending') : undefined}>
+      <button type="button" class="sort" onClick={() => onSort({ column, reversed: active && !sort.reversed })}>
+        {label}
+        <span class="arrow" aria-hidden="true">
+          {active ? (up ? '▲' : '▼') : ''}
+        </span>
+      </button>
+    </th>
   );
 }
 

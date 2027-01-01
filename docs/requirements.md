@@ -54,7 +54,7 @@ Each winner gets +50 and each loser gets -50 by default. Points carry over from 
 - Sitting out earns 0 points.
 - A game that is stopped or not finished can be marked “no result”: 0 points for all four.
 - The organiser can fix a wrongly entered result at any time during the session.
-- A points table shows, for each player, games played tonight, points tonight, and their running points total across all sessions. The app also keeps each player’s all-time games played.
+- A points table shows, for each player, games played tonight, points tonight, and their running points total across all sessions. The app also keeps each player’s all-time games played. Tapping a column heading sorts the table by that column; tapping it again turns the order round (added 1 Jan 2027). The # column always shows the place by total points.
 - Every player’s total starts at 0 (no points from before PairPlay are entered) and can go below zero.
 - Points are only for the table. They never affect pairing.
 

@@ -84,7 +84,7 @@ Swap only works on a court with no result yet. Points go to whoever is on court 
 
 Ending a session keeps all its rounds and points. Next time, ticking the first player starts a new session.
 
-**Points table.** Players are ranked by total points. A win gives +50 and a loss gives −50, unless you changed this in Settings. Totals carry over from session to session and never reset.
+**Points table.** Players are ranked by total points. A win gives +50 and a loss gives −50, unless you changed this in Settings. Totals carry over from session to session and never reset. To sort by another column, tap its heading. Tap it again to turn the order round. The # column always shows the place by total points.
 
 | Column | What it shows |
 | --- | --- |
@@ -161,7 +161,7 @@ Both are in **Settings > Clear data**. Neither can be undone without a backup, a
 
 ## App version
 
-The version number is at the very bottom of Settings. This guide is for version 1.0.0. The number goes up with every change, so mention it when you report a problem. If you see an older number than expected, close the page and open it again. Earlier versions on 1 January 2027 were also marked 1.0.0. If Settings > Clear data does not show Delete group, you have an earlier one.
+The version number is at the very bottom of Settings. This guide is for version 1.1.0. The number goes up with every change, so mention it when you report a problem. If you see an older number than expected, close the page and open it again. Earlier versions on 1 January 2027 were also marked 1.0.0. If Settings > Clear data does not show Delete group, you have an earlier one.
 
 ## Quick fixes
 

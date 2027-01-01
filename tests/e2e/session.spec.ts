@@ -65,6 +65,16 @@ test('swap a player, see points, and use settings', async ({ page }, info) => {
   await expect(page.locator('table.points')).toContainText('50');
   await page.screenshot({ path: `test-results/${info.project.name}-points.png`, fullPage: true });
 
+  // Tap a heading to sort; nothing in the table is cut off.
+  for (const column of ['Player', 'Played', 'Tonight', 'Days', 'Total']) {
+    await page.locator('table.points').getByRole('columnheader', { name: column, exact: true }).getByRole('button').click();
+    const cut = await page.locator('table.points').evaluate((t) => t.scrollWidth - t.parentElement!.clientWidth);
+    expect(cut).toBeLessThanOrEqual(0);
+  }
+  await page.locator('table.points').getByRole('columnheader', { name: 'Player' }).getByRole('button').click();
+  await expect(page.locator('table.points tbody td.left')).toHaveText([...names].sort());
+  await page.screenshot({ path: `test-results/${info.project.name}-points-sorted.png`, fullPage: true });
+
   // Settings: change win points, and it is kept.
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Points for a win').fill('100');

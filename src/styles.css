@@ -149,6 +149,10 @@ button:disabled { cursor: default; }
 .table-box { overflow-x: auto; }
 .points { width: 100%; border-collapse: collapse; }
 .points th { height: 40px; padding: 0 8px; font-size: 13px; color: var(--muted); text-align: right; border-bottom: 1px solid var(--line); }
+.points .sort { position: relative; width: 100%; height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.points .arrow { position: absolute; bottom: 1px; right: 0; font-size: 9px; line-height: 1; }
+.points .left .arrow { right: auto; left: 0; }
+.points [aria-sort] { color: var(--navy); }
 .points td { height: 44px; padding: 0 8px; font-size: 16px; text-align: right; border-bottom: 1px solid var(--line-soft); }
 .points tr:last-child td { border-bottom: 0; }
 .points .left { text-align: left; font-size: 17px; }
@@ -158,6 +162,10 @@ button:disabled { cursor: default; }
 .points .up { color: var(--navy); }
 .points .down { color: var(--red); }
 .points .wide { display: none; }
+/* Phones: tighter columns, so the table also fits when the phone's own font is a wide one. */
+@media (max-width: 599px) {
+  .points th, .points td { padding-left: 4px; padding-right: 4px; }
+}
 
 /* Partners grid: names fixed on the left, scrolls sideways on a phone. */
 .partners { margin-top: 20px; }

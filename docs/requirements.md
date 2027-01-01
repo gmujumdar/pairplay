@@ -80,7 +80,7 @@ Players can join or leave at any time; changes take effect from the next round.
 
 ## Groups, backup and reset
 
-Added 1 Jan 2027. **Planned, not built yet.** An organiser who runs more than one group, for example two badminton groups and a pickleball group, keeps each one separate in the same app.
+Added 1 Jan 2027. **Built in steps: refusing damaged backup files is in version 0.2.0; the rest comes next.** An organiser who runs more than one group, for example two badminton groups and a pickleball group, keeps each one separate in the same app.
 
 **Groups**
 
@@ -107,9 +107,9 @@ Added 1 Jan 2027. **Planned, not built yet.** An organiser who runs more than on
 - To confirm, the organiser types the group’s name, or RESET for everything. Without a backup, a reset cannot be undone.
 - Adding a group, restore and reset are also blocked while a session is running.
 
-After one group is reset, it stays in the list, empty, ready to start fresh. Proposed, not yet agreed: it keeps only its name and sport, and resetting everything leaves one empty group.
+After one group is reset, it stays in the list, empty, ready to start fresh. It keeps only its name and sport. Resetting everything leaves one empty group.
 
-**Delete group (proposed, not yet agreed)**
+**Delete group**
 
 - A separate choice in Settings, below Reset. It removes the open group from the list, with everything in it.
 - It works like reset: a backup is suggested, the organiser types the group’s name to confirm, and it is blocked while a session is running.
@@ -132,7 +132,7 @@ After one group is reset, it stays in the list, empty, ready to start fresh. Pro
 | Two players with the same name | The app asks for a different name, e.g. “Raj K”. |
 | Phone screen refreshed or app closed | The session continues where it left off. |
 | Organiser tries to switch group during a session (planned) | The app says to end the session first. |
-| Everything is reset (proposed) | The app starts again with one empty group. |
+| Everything is reset (planned) | The app starts again with one empty group. |
 
 ## Technical approach
 
@@ -189,3 +189,7 @@ Decided (Girish, 17 Dec 2026):
 16. **Groups (1 Jan 2027):** each group has its own player list, even if a few players overlap. Switching groups is not allowed while a session is running. The group name replaces the tagline in the top band.
 17. **Backup (1 Jan 2027):** back up one group only, or everything.
 18. **Reset (1 Jan 2027):** removes everything in what was chosen, with no option to keep players. A group that is reset stays in the list, empty. A backup is suggested, not forced. The organiser must type a confirmation.
+
+19) **Delete group (1 Jan 2027):** a separate button in Settings, below Reset. Not offered when there is only one group. A reset group keeps its name and sport.
+
+20. **App version (1 Jan 2027):** the version shows at the bottom of Settings, so it is clear what is being tested. It goes up with every change to the app.

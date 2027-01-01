@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { version } from '../../package.json';
 import { App } from '../../src/app';
 import { memoryStorage } from '../../src/storage/storage';
 
@@ -161,5 +162,21 @@ describe('Settings', () => {
     await waitFor(() => expect(storage.saved.players[0].name).toBe('Asha K'));
     fireEvent.click(screen.getAllByRole('button', { name: 'Hide' })[1]);
     await waitFor(() => expect(storage.saved.players[1].hidden).toBe(true));
+  });
+
+  it('shows the version and whether the browser protects the data', async () => {
+    await startWith(['Asha']);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.getByText(new RegExp(`Version ${version.replace(/\./g, '\\.')}`))).toBeTruthy();
+    expect(await screen.findByText(/agreed to keep your data/)).toBeTruthy();
+  });
+
+  it('a damaged backup changes nothing', async () => {
+    const storage = await startWith(['Asha', 'Ben']);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    const file = new File(['{"app":"pairplay","format":1,"data":{}}'], 'bad.json', { type: 'application/json' });
+    fireEvent.change(screen.getByLabelText(/^Restore/), { target: { files: [file] } });
+    expect(await screen.findByText(/damaged or incomplete/)).toBeTruthy();
+    expect(storage.saved.players.length).toBe(2);
   });
 });

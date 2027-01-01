@@ -61,7 +61,7 @@ export function App({ storage, now = () => new Date(), seed = () => Date.now() }
 
   if (!state) return <div class="loading">Loading…</div>;
 
-  const ctx = { state, run, now, rng: () => makeRng(seed()), goTo: setTab };
+  const ctx = { state, run, now, rng: () => makeRng(seed()), goTo: setTab, storage };
 
   return (
     <div class="app">
@@ -101,4 +101,5 @@ export interface ScreenProps {
   now: () => Date;
   rng: () => ReturnType<typeof makeRng>;
   goTo: (tab: Tab) => void;
+  storage: Storage;
 }

@@ -118,7 +118,7 @@ button:disabled { cursor: default; }
 .message { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: var(--sit-bg); color: var(--sit-ink); font-size: 15px; }
 .message .link { color: var(--sit-ink); align-self: center; }
 
-.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; height: 60px; background: #fff; border-top: 1px solid var(--line); }
+.tabs { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; height: 60px; background: #fff; border-top: 1px solid var(--line); }
 .tabs button { position: relative; flex: 1; border: 0; border-top: 3px solid transparent; background: none; font-size: 15px; color: var(--muted); }
 .tabs button.active { border-top-color: var(--yellow); color: var(--navy); font-weight: 800; }
 .dot { position: absolute; top: 10px; margin-left: 4px; width: 8px; height: 8px; border-radius: 4px; background: var(--sit-ink); }

@@ -161,7 +161,7 @@ Both are in **Settings > Clear data**. Neither can be undone without a backup, a
 
 ## App version
 
-The version number is at the very bottom of Settings. This guide is for version 1.0.1. The number goes up with every change, so mention it when you report a problem. If you see an older number than expected, close the page and open it again. An early version was also marked 1.0.0 by mistake on 1 January 2027. If Settings has no Clear data part, you have the early one.
+The version number is at the very bottom of Settings. This guide is for version 1.0.0. The number goes up with every change, so mention it when you report a problem. If you see an older number than expected, close the page and open it again. Earlier versions on 1 January 2027 were also marked 1.0.0. If Settings > Clear data does not show Delete group, you have an earlier one.
 
 ## Quick fixes
 

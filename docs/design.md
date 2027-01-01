@@ -108,6 +108,73 @@ All data stays on the one device, in the browser’s IndexedDB storage.
 
 **Dates and times:** India time (IST, UTC+05:30, `Asia/Kolkata`) by default, whatever the phone’s own setting. Shown as `17 Dec 2026` and `8:40 pm`. Saved in the backup file with the offset, e.g. `2026-12-17T20:40:00+05:30`, so a backup reads the same on any device. A session belongs to the IST date it started on, even if it runs past midnight.
 
+## Groups, backup and reset
+
+Added 1 Jan 2027. **Planned, not built yet.** The sections above describe the app as it is today; this section says what changes. Mock-ups: [groups and reset screens](https://claude.ai/artifact/7FonxHtXKeQikbQQLmq8fa).
+
+### Data
+
+A new Group record sits above players and sessions. The pairing, sit-out and points rules do not change, because they only ever see one group.
+
+| Record | Fields |
+| --- | --- |
+| Group | id, name (unique), players, sessions, current session, last backup date, and its own settings: sport, win and loss points, usual courts, court names |
+| App | list of groups, which group is open, and the shared settings: time zone, time format, backup reminder days |
+
+### Screens
+
+| Screen | Change |
+| --- | --- |
+| Top band | Shows the group name instead of the tagline. Tap to open Groups. During a session it shows a lock, and tapping it says “End this session first to change group.” |
+| Groups (new) | Lists the groups with player and session counts. Tap one to open it, or add a group. |
+| New group (new) | Name, sport, and an empty list or names copied from another group. Copied players get new ids, so points never mix. |
+| Settings | Split into “This group” and “All groups on this phone”. Rename the group here. |
+| Save backup (new) | This group only, or everything |
+| Restore (new) | Ticks for each group in the file, with session counts in the file and on the phone |
+| Reset (new) | This group only, or everything; backup suggestion; typed confirmation |
+
+### Moving today’s data
+
+- On first open after the update, the saved data becomes the first group, called “My group” until it is renamed.
+- The new data is saved under a new storage key. A browser tab still running the old version then cannot overwrite it.
+- The old copy is kept as a safety net. It is deleted when the first group is reset or deleted, or when everything is reset.
+
+### Backup and restore
+
+- **File:** format 2, holding one or more groups. The name says what is inside, for example `pairplay-tuesday-badminton-2027-01-01.json` or `pairplay-all-2027-01-01.json`.
+- **Checks:** a file with missing or wrong parts is refused before anything changes. Today such a file can be accepted and restore as an empty app, so this is fixed first.
+- **Matching:** a group in the file replaces the group with the same id on the phone, after a confirm step. If there is none, it is added. A format 1 file has no group, so the organiser chooses to add it as a new group or replace an existing one.
+- **Running session:** a backup taken during a session restores with that session ended.
+- **Last backup date:** kept for each group. It means a download was started; the browser does not tell the app whether the file was saved.
+
+### Reset
+
+1. Choose this group only, or everything.
+2. See the last backup date and the number of sessions since then, with a button to save a backup. This step can be skipped.
+3. Type the group’s name, or RESET for everything. The reset button stays off until the text matches, ignoring capitals and extra spaces.
+4. The data is removed. A group that was reset stays in the list, empty, and stays open. It keeps its id, so a backup of it restores into the same group.
+
+Proposed, not yet agreed: a reset group keeps only its name and sport, and its other settings go back to the defaults. Resetting everything removes all groups and starts with one empty group.
+
+### Delete group (proposed, not yet agreed)
+
+- A button in Settings below Reset, for the open group. Hidden when it is the only group.
+- Same backup suggestion and typed group name as Reset. Refused during a session.
+- The group is removed from the list, and the first remaining group opens. A backup of a deleted group can still be restored; it comes back as an added group.
+
+### Keeping data safe in Safari
+
+Safari can delete a site’s saved data after seven days of browser use without a tap on that site ([MDN](https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)). The app already asks the browser to keep its data, but ignores the answer. Settings will show whether the browser agreed. It is not confirmed that this always stops Safari’s seven-day clean-up, so regular backups still matter. Safari and Chrome do not share data, so the organiser should use one browser.
+
+### Tests
+
+- Today’s data moves into the first group with the same players, points and sessions.
+- Nothing done in one group changes another.
+- Switching, adding, restore, reset and delete are refused during a session.
+- Old backup files restore; damaged files are refused and change nothing.
+- Restoring, resetting or deleting one group leaves the others as they were.
+- Saving and restoring a file is tried by hand in both Safari and Chrome.
+
 ## Layout on phones, tablets and laptops
 
 One layout that stretches, designed for the smallest phone first.
@@ -124,7 +191,7 @@ Screens are tested at 360 px (small Android), 390 px (iPhone), 768 px (tablet) a
 
 Every change is checked automatically before it goes live.
 
-- **Rule tests (Vitest):** nobody sits twice before everyone sits once; volunteers sit first and it counts; the last players ticked in sit first in round 1 only; newcomers play straight away; no repeat partners while avoidable; points add up after fixes and swaps; 4 to 40 players with 1 to 8 courts never crash.
+- **Rule tests (Vitest):** nobody sits twice before everyone sits once; volunteers sit first and it counts; the last to arrive sit first in every round, including players who join mid-session; no repeat partners while avoidable; points add up after fixes and swaps; 4 to 40 players with 1 to 8 courts never crash.
 - **Screen tests (Playwright):** a full session run through at 360 px and 1280 px wide, including tick-in order, a swap, points, settings and a backup download.
 - **Release:** code lives in a public GitHub repo. A change goes in through a pull request; GitHub Actions runs all tests, then publishes to GitHub Pages when the change is merged.
 
@@ -160,3 +227,11 @@ Five steps, each one usable and reviewed before the next.
 Set-up done before step 1: created the GitHub repo `pairplay` and turned on GitHub Pages.
 
 Status on 17 Dec 2026: steps 1 to 3 are done and live at https://gmujumdar.github.io/pairplay/ (repo gmujumdar/pairplay). Step 4 is next. This doc and the requirements doc are also kept in the repo under `docs/`.
+
+**Groups, backup and reset (planned 1 Jan 2027).** Three parts, each reviewed before the next:
+
+1. **Safer backup:** refuse damaged files, and show in Settings whether the browser protects the data.
+2. **Groups:** move today’s data, add the group screens, and back up or restore one group or everything.
+3. **Reset:** this group only, or everything.
+
+If Delete group is agreed, it goes in part 3.

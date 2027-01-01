@@ -158,7 +158,7 @@ A reset group keeps only its name and sport, and its other settings go back to t
 
 ### Delete group
 
-- A button in Settings below Reset, for the open group. Hidden when it is the only group.
+- A button in Settings below Reset, for the open group. Always shown. Deleting the only group leaves one new, empty group; the shared settings stay.
 - Same backup suggestion and typed group name as Reset. Refused during a session.
 - The group is removed from the list, and the first remaining group opens. A backup of a deleted group can still be restored; it comes back as an added group.
 

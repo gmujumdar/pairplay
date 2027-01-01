@@ -113,8 +113,8 @@ After one group is reset, it stays in the list, empty, ready to start fresh. It 
 
 - A separate choice in Settings, below Reset. It removes the open group from the list, with everything in it.
 - It works like reset: a backup is suggested, the organiser types the group’s name to confirm, and it is blocked while a session is running.
-- It is not offered when there is only one group; use Reset instead.
-- Afterwards the app opens another group.
+- It is always offered. If the only group is deleted, the app starts again with a new, empty group.
+- If there are other groups, the app opens one of them.
 
 ## Edge cases
 
@@ -190,6 +190,6 @@ Decided (Girish, 17 Dec 2026):
 17. **Backup (1 Jan 2027):** back up one group only, or everything.
 18. **Reset (1 Jan 2027):** removes everything in what was chosen, with no option to keep players. A group that is reset stays in the list, empty. A backup is suggested, not forced. The organiser must type a confirmation.
 
-19) **Delete group (1 Jan 2027):** a separate button in Settings, below Reset. Not offered when there is only one group. A reset group keeps its name and sport.
+19) **Delete group (1 Jan 2027):** a separate button in Settings, below Reset. Always offered, even with only one group (changed the same day after testing). A reset group keeps its name and sport.
 
 20. **App version (1 Jan 2027):** the version shows at the bottom of Settings, so it is clear what is being tested. It goes up with every change to the app. Version 1.0.0 is the first with groups, reset and delete.

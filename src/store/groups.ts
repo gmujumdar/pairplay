@@ -157,10 +157,11 @@ export function resetEverything(phone: Phone, newId: () => string): Phone {
   return emptyPhone(newId());
 }
 
-export function deleteGroup(phone: Phone, id: string): Phone {
+/** Removes a group. If it was the only one, the app starts again with a new empty group. */
+export function deleteGroup(phone: Phone, id: string, newId: () => string): Phone {
   needNoSession(phone, 'delete a group');
-  if (phone.groups.length < 2) throw new UserError('This is the only group. Use Reset instead.');
-  const groups = phone.groups.filter((g) => g.id !== id);
+  const left = phone.groups.filter((g) => g.id !== id);
+  const groups = left.length > 0 ? left : [emptyGroup(newId())];
   return {
     ...phone,
     groups,

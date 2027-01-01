@@ -32,14 +32,14 @@ describe('reset', () => {
   it('forgets the copy of the old data only when its group is cleared', () => {
     expect(resetGroup(phone(), 'pic').oldCopyGroupId).toBe('tue');
     expect(resetGroup(phone(), 'tue').oldCopyGroupId).toBeNull();
-    expect(deleteGroup(phone(), 'tue').oldCopyGroupId).toBeNull();
+    expect(deleteGroup(phone(), 'tue', () => 'new').oldCopyGroupId).toBeNull();
     expect(resetEverything(phone(), () => 'n').oldCopyGroupId).toBeNull();
   });
 
   it('waits until the session ends', () => {
     const p = phone();
     const running = withOpenState(p, startSession(openState(p), 's', new Date()));
-    for (const f of [() => resetGroup(running, 'pic'), () => resetEverything(running, () => 'n'), () => deleteGroup(running, 'pic')]) {
+    for (const f of [() => resetGroup(running, 'pic'), () => resetEverything(running, () => 'n'), () => deleteGroup(running, 'pic', () => 'new')]) {
       expect(f).toThrow(/End this session first/);
     }
   });
@@ -48,12 +48,17 @@ describe('reset', () => {
 describe('delete group', () => {
   it('removes it and opens another', () => {
     const before = phone();
-    const p = deleteGroup(before, 'pic');
+    const p = deleteGroup(before, 'pic', () => 'new');
     expect(p.groups).toEqual([before.groups[0]]);
     expect(p.openGroupId).toBe('tue');
   });
-  it('refuses the only group', () => {
-    expect(() => deleteGroup(emptyPhone('x'), 'x')).toThrow(/only group/);
+  it('leaves a new empty group when it was the only one, and keeps the shared settings', () => {
+    const before = phone();
+    const only = { ...before, groups: [before.groups[1]], openGroupId: 'pic', shared: { ...before.shared, hour12: false } };
+    const p = deleteGroup(only, 'pic', () => 'new');
+    expect(p.groups).toEqual([openGroup(emptyPhone('new'))]);
+    expect(p.openGroupId).toBe('new');
+    expect(p.shared.hour12).toBe(false);
   });
 });
 

@@ -33,10 +33,12 @@ button:disabled { cursor: default; }
 .loading { padding: 24px; }
 
 /* Product name: a thin navy band that stays at the top of every screen. */
-.brand { position: sticky; top: 0; z-index: 5; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 16px; background: var(--navy); color: #fff; }
+.brand { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 16px; background: var(--navy); color: #fff; }
 .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
 .brand-name span { color: var(--yellow); }
-.brand-tag { font-size: 13px; color: #c9cfdb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-group { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; margin: -8px -8px -8px 0; padding: 0 8px; border: 0; background: none; color: #fff; font-size: 15px; font-weight: 600; }
+.brand-group-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brand-group svg { flex: none; }
 
 /* Header: white, compact. */
 .bar { background: #fff; color: var(--navy); padding: 10px 16px; border-bottom: 1px solid var(--line); }
@@ -203,3 +205,24 @@ button:disabled { cursor: default; }
 .setting.roster input { flex: 1; min-width: 0; height: 44px; border: 1px solid var(--field); border-radius: 8px; padding: 0 10px; font-size: 16px; }
 .setting.roster input.hidden-name { color: var(--muted); font-style: italic; }
 .pad.top { padding-top: 12px; }
+
+/* Groups, backup, reset */
+.cancel { flex: none; min-height: 44px; padding: 0 12px; border: 1px solid var(--field); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 600; }
+.group-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px; border: 0; background: none; text-align: left; font-size: 17px; font-weight: 700; }
+.group-row .hint, .choice .hint, .roster-list .hint { display: block; font-weight: 400; }
+.tag.open { padding: 4px 10px; border-radius: 14px; background: var(--yellow-tint); }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 700; }
+.field input, .field select, .choice select { width: 100%; height: 48px; border: 1px solid var(--field); border-radius: 10px; padding: 0 12px; background: #fff; font-size: 16px; font-weight: 400; }
+.choice { padding-top: 8px; padding-bottom: 8px; }
+.choice input { flex: none; margin: 0; }
+.choice > span { flex: 1; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.note .secondary { width: 100%; margin-top: 10px; }
+.note.inset { margin: 0 14px 12px; }
+.group-name { flex: 1; min-width: 0; max-width: 220px; height: 44px; padding: 0 10px; border: 1px solid var(--field); border-radius: 8px; font-size: 16px; }
+.roster-list { border-top: 1px solid var(--line-soft); }
+.roster-list summary { cursor: pointer; list-style: none; }
+.roster-list summary::-webkit-details-marker { display: none; }
+.roster-list summary::after { content: ''; width: 8px; height: 8px; margin-right: 6px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
+.roster-list[open] summary::after { transform: rotate(-135deg); }
+.roster-list .roster { border-top: 1px solid var(--line-soft); }

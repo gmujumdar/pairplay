@@ -336,7 +336,7 @@ export function pointsTable(state: AppState): PointsRow[] {
 }
 
 export function markBackedUp(state: AppState, now: Date): AppState {
-  return { ...state, lastBackupAt: now.toISOString() };
+  return { ...state, lastBackupAt: now.toISOString(), runningAtBackup: state.currentSessionId };
 }
 
 /** True when there is data worth keeping and no backup within the reminder period. */

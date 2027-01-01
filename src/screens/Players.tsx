@@ -8,16 +8,16 @@ import {
   endSession,
   lastRound,
   makeRound,
-  markBackedUp,
   presentPlayers,
   setCourts,
   startSession,
   toggleHere,
   toggleSitNext,
 } from '../store/actions';
+import { markGroupsBackedUp, openState, withOpenState } from '../store/groups';
 import { newId } from '../store/ids';
 import { formatDay } from '../store/time';
-import type { AppState, Attendance, Player } from '../store/types';
+import type { Attendance, Player } from '../store/types';
 import { downloadBackup, makeBackup } from '../storage/backup';
 import { capital, placeWord } from './words';
 
@@ -25,7 +25,7 @@ import { capital, placeWord } from './words';
  * The main screen: tick players in as they arrive and make the round.
  * Ticking the first player starts tonight's session. Rename and hide live in Settings.
  */
-export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
+export function PlayersScreen({ state, run, now, rng, goTo, phone, group, runPhone }: ScreenProps) {
   const session = currentSession(state);
   const [name, setName] = useState('');
 
@@ -67,12 +67,12 @@ export function PlayersScreen({ state, run, now, rng, goTo }: ScreenProps) {
     const missing = session.rounds.flatMap((r) => r.games).filter((g) => g.winner === null).length;
     const note = missing > 0 ? ` ${missing} game${missing === 1 ? ' has' : 's have'} no result and won't count.` : '';
     if (!confirm(`End tonight's session? Its rounds and points are kept.${note}`)) return;
-    const ended: AppState = endSession(state);
-    if (backupDue(ended, now()) && confirm('Save a backup file before you go? It keeps your points safe if this phone is lost.')) {
+    const ended = withOpenState(phone, endSession(state));
+    if (backupDue(openState(ended), now()) && confirm('Save a backup file before you go? It keeps your points safe if this phone is lost.')) {
       const at = now();
-      const { name: file, text } = makeBackup(markBackedUp(ended, at), at);
+      const { name: file, text, ids } = makeBackup(ended, group.id, at);
       downloadBackup(file, text);
-      run((s) => markBackedUp(endSession(s), at));
+      runPhone(() => markGroupsBackedUp(ended, ids, at));
     } else {
       run(endSession);
     }

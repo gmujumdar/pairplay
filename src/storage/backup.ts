@@ -1,6 +1,7 @@
 import type { Winner } from '../rules';
 import { updateSettings } from '../store/actions';
-import { emptyState, sports, type AppState, type Player, type Session, type Settings } from '../store/types';
+import { markGroupsBackedUp, splitSettings } from '../store/groups';
+import { emptyState, sports, type Group, type Phone, type Player, type Session, type Settings, type SharedSettings } from '../store/types';
 
 /** ISO time with the time zone's offset, e.g. 2026-12-17T20:40:00+05:30, so a backup reads the same anywhere. */
 export function isoWithOffset(at: Date, timeZone: string): string {
@@ -28,21 +29,48 @@ export function isoWithOffset(at: Date, timeZone: string): string {
 
 export interface BackupFile {
   app: 'pairplay';
-  format: 1;
+  /** 2 = one or more groups. 1 = made before groups existed: one set of players and sessions. */
+  format: 2;
   savedAt: string;
-  data: AppState;
+  shared: SharedSettings;
+  groups: Group[];
 }
 
-export function makeBackup(state: AppState, now: Date): { name: string; text: string } {
-  const savedAt = isoWithOffset(now, state.settings.timeZone);
-  const file: BackupFile = { app: 'pairplay', format: 1, savedAt, data: { ...state, lastBackupAt: now.toISOString() } };
-  return { name: `pairplay-backup-${savedAt.slice(0, 10)}.json`, text: JSON.stringify(file, null, 2) };
+/** "Tuesday badminton" → "tuesday-badminton". Keeps letters of any language. */
+const fileWord = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '') || 'group';
+
+/** A backup of one group, or of everything when groupId is null. */
+export function makeBackup(phone: Phone, groupId: string | null, now: Date): { name: string; text: string; ids: string[] } {
+  const savedAt = isoWithOffset(now, phone.shared.timeZone);
+  const groups = phone.groups.filter((g) => groupId === null || g.id === groupId);
+  const ids = groups.map((g) => g.id);
+  const file: BackupFile = {
+    app: 'pairplay',
+    format: 2,
+    savedAt,
+    shared: phone.shared,
+    groups: markGroupsBackedUp({ ...phone, groups }, ids, now).groups,
+  };
+  const what = groupId === null ? 'all' : fileWord(groups[0].name);
+  return { name: `pairplay-${what}-${savedAt.slice(0, 10)}.json`, text: JSON.stringify(file, null, 2), ids };
 }
 
 export class BackupError extends Error {}
 
+export interface Backup {
+  savedAt: string | null;
+  shared: SharedSettings;
+  groups: Group[];
+  /** True for a file made before groups existed: it has no group name or id of its own. */
+  old: boolean;
+}
+
 /** Reads and checks a backup file. Throws BackupError with a plain message if anything is wrong with it. */
-export function readBackup(text: string): AppState {
+export function readBackup(text: string): Backup {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -50,11 +78,27 @@ export function readBackup(text: string): AppState {
     throw new BackupError('This file is not a PairPlay backup (it could not be read).');
   }
   if (!isObject(parsed) || parsed.app !== 'pairplay') throw new BackupError('This file is not a PairPlay backup.');
-  if (typeof parsed.format !== 'number' || parsed.format > 1) {
+  if (typeof parsed.format !== 'number' || parsed.format > 2) {
     throw new BackupError('This backup was made by a newer version of PairPlay. Reload the app and try again.');
   }
-  need(isObject(parsed.data));
-  return checkData(parsed.data);
+  const savedAt = isTime(parsed.savedAt) ? parsed.savedAt : null;
+
+  if (parsed.format === 1) {
+    const data = parsed.data;
+    need(isObject(data));
+    const settings = checkSettings(data.settings);
+    const group = checkGroup({ ...data, id: 'old-backup', name: 'Restored group', settings }, settings);
+    return { savedAt, shared: splitSettings(settings).shared, groups: [group], old: true };
+  }
+
+  need(parsed.format === 2 && Array.isArray(parsed.groups) && parsed.groups.length > 0 && isObject(parsed.shared));
+  const shared = parsed.shared;
+  const groups = (parsed.groups as unknown[]).map((g) => {
+    need(isObject(g) && isObject(g.settings));
+    return checkGroup(g, checkSettings({ ...g.settings, ...shared }));
+  });
+  need(unique(groups.map((g) => g.id)));
+  return { savedAt, shared: splitSettings(checkSettings(shared)).shared, groups, old: false };
 }
 
 // ---- Checks. A damaged file must be refused before anything on the phone changes. ----
@@ -83,8 +127,8 @@ function checkSettings(raw: unknown): Settings {
   }
 }
 
-function checkData(g: Obj): AppState {
-  need(Array.isArray(g.players) && Array.isArray(g.sessions));
+function checkGroup(g: Obj, settings: Settings): Group {
+  need(isText(g.id) && isText(g.name) && Array.isArray(g.players) && Array.isArray(g.sessions));
   const players = g.players as unknown[];
   need(players.every((p) => isObject(p) && isText(p.id) && isText(p.name) && typeof p.hidden === 'boolean'));
   const ids = new Set((players as Player[]).map((p) => p.id));
@@ -130,12 +174,15 @@ function checkData(g: Obj): AppState {
   need(unique((sessions as Session[]).map((s) => s.id)));
 
   return {
-    format: 1,
+    id: g.id,
+    name: g.name,
     players: players as Player[],
-    sessions: sessions as Session[],
-    currentSessionId: typeof g.currentSessionId === 'string' ? g.currentSessionId : null,
-    settings: checkSettings(g.settings),
+    // A session that was running when the backup was made comes back ended.
+    sessions: (sessions as Session[]).map((s) => ({ ...s, ended: true })),
+    currentSessionId: null,
+    settings: splitSettings(settings).own,
     lastBackupAt: isTime(g.lastBackupAt) ? g.lastBackupAt : null,
+    runningAtBackup: null,
   };
 }
 

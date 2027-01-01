@@ -1,5 +1,16 @@
 import type { Settings, Sport } from '../store/types';
 
+export const sportNames: Record<Sport, string> = {
+  badminton: 'Badminton',
+  tennis: 'Tennis',
+  pickleball: 'Pickleball',
+  padel: 'Padel',
+  'table-tennis': 'Table tennis',
+};
+
+/** "1 session", "2 sessions". */
+export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 /** Sport only changes wording: table tennis is played on tables, everything else on courts. */
 export function placeWord(sport: Sport, plural = false): string {
   const word = sport === 'table-tennis' ? 'table' : 'court';

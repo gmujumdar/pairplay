@@ -75,9 +75,10 @@ test('swap a player, see points, and use settings', async ({ page }, info) => {
   await expect(page.getByLabel('Points for a win')).toHaveValue('100');
 
   // Backup downloads a file.
+  await page.getByRole('button', { name: 'Save backup', exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save backup file' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^pairplay-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect((await download).suggestedFilename()).toMatch(/^pairplay-my-group-\d{4}-\d{2}-\d{2}\.json$/);
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);

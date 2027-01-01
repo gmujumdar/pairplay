@@ -1,17 +1,22 @@
-import { createStore, get, set } from 'idb-keyval';
-import { emptyState, type AppState } from '../store/types';
+import { createStore, del, get, set } from 'idb-keyval';
+import { emptyPhone, phoneFromOldState } from '../store/groups';
+import { newId } from '../store/ids';
+import { emptyState, type AppState, type Phone } from '../store/types';
 
 /** Where the app keeps its data. The real one uses IndexedDB; tests use memory. */
 export interface Storage {
-  load(): Promise<AppState>;
-  save(state: AppState): Promise<void>;
+  load(): Promise<Phone>;
+  save(phone: Phone): Promise<void>;
   /** Whether the browser agreed not to clear the data by itself. null = it didn't say. */
   isProtected(): Promise<boolean | null>;
 }
 
-const KEY = 'state';
+/** All groups. A new name, so a tab still running the version before groups can't write over it. */
+const KEY = 'phone';
+/** Where the version before groups kept its data. Read once, then kept as a safety copy. */
+const OLD_KEY = 'state';
 
-/** Fills in anything missing from older saves, so the app never breaks on old data. */
+/** Fills in anything missing from data saved before groups, so the app never breaks on it. */
 export function upgrade(raw: unknown): AppState {
   const base = emptyState();
   if (!raw || typeof raw !== 'object') return base;
@@ -26,26 +31,42 @@ export function upgrade(raw: unknown): AppState {
   };
 }
 
+/** The saved groups; or the data from before groups as the first group; or one empty group. */
+export function firstLoad(saved: Phone | undefined, old: unknown): Phone {
+  if (saved) return saved;
+  return old ? phoneFromOldState(upgrade(old), newId()) : emptyPhone(newId());
+}
+
 export function browserStorage(): Storage {
   const store = createStore('pairplay', 'data');
   // Ask the browser not to clear our data when space runs low. Not all browsers agree.
   const asked: Promise<boolean | null> = navigator.storage?.persist?.().catch(() => null) ?? Promise.resolve(null);
   return {
-    load: async () => upgrade(await get(KEY, store)),
-    save: (state) => set(KEY, state, store),
+    load: async () => {
+      const saved = await get<Phone>(KEY, store);
+      const phone = firstLoad(saved, saved ? null : await get(OLD_KEY, store));
+      // Save straight away, so the first group keeps the same id from now on.
+      if (!saved) await set(KEY, phone, store);
+      return phone;
+    },
+    save: async (phone) => {
+      await set(KEY, phone, store);
+      // Once the group made from the old data is reset or deleted, its old copy must go too.
+      if (phone.oldCopyGroupId === null) await del(OLD_KEY, store);
+    },
     isProtected: () => asked,
   };
 }
 
-export function memoryStorage(initial: AppState = emptyState()): Storage & { saved: AppState } {
+export function memoryStorage(initial: Phone = emptyPhone('g1')): Storage & { saved: Phone } {
   const box = { saved: initial };
   return {
     get saved() {
       return box.saved;
     },
     load: async () => structuredClone(box.saved),
-    save: async (state) => {
-      box.saved = structuredClone(state);
+    save: async (phone) => {
+      box.saved = structuredClone(phone);
     },
     isProtected: async () => true,
   };

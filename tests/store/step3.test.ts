@@ -17,7 +17,7 @@ import {
   updateSettings,
   UserError,
 } from '../../src/store/actions';
-import { isoWithOffset, makeBackup, readBackup, BackupError } from '../../src/storage/backup';
+import { isoWithOffset, readBackup, BackupError } from '../../src/storage/backup';
 import { emptyState, type AppState } from '../../src/store/types';
 
 const T = (hhmm: string, day = '17') => new Date(`2026-12-${day}T${hhmm}:00+05:30`);
@@ -100,21 +100,24 @@ describe('settings', () => {
   });
 });
 
-describe('backup', () => {
+/** A file made by version 0.2.0 or older, before groups. */
+const oldFile = (s: AppState) => JSON.stringify({ app: 'pairplay', format: 1, savedAt: '2026-12-17T22:00:00+05:30', data: s });
+
+describe('backup from before groups', () => {
   it('writes times with the India offset', () => {
     expect(isoWithOffset(new Date('2026-12-17T15:10:00Z'), 'Asia/Kolkata')).toBe('2026-12-17T20:40:00+05:30');
     expect(isoWithOffset(new Date('2026-12-17T15:10:00Z'), 'UTC')).toBe('2026-12-17T15:10:00+00:00');
   });
 
-  it('round-trips through a file', () => {
-    let s = session(9);
-    s = setWinner(s, 1, 1, 'B');
-    const { name, text } = makeBackup(s, T('22:00'));
-    expect(name).toBe('pairplay-backup-2026-12-17.json');
-    const back = readBackup(text);
-    expect(back.players).toEqual(s.players);
-    expect(back.sessions).toEqual(s.sessions);
-    expect(back.lastBackupAt).not.toBeNull();
+  it('reads as one group, with the session ended', () => {
+    const s = setWinner(session(9), 1, 1, 'B');
+    const back = readBackup(oldFile(s));
+    expect(back.old).toBe(true);
+    expect(back.groups.length).toBe(1);
+    expect(back.groups[0].players).toEqual(s.players);
+    expect(back.groups[0].sessions[0].rounds).toEqual(s.sessions[0].rounds);
+    expect(back.groups[0].sessions[0].ended).toBe(true);
+    expect(back.groups[0].currentSessionId).toBeNull();
   });
 
   it('refuses files that are not backups', () => {
@@ -124,7 +127,7 @@ describe('backup', () => {
   });
 
   it('refuses damaged or incomplete files', () => {
-    const good = JSON.parse(makeBackup(setWinner(session(9), 1, 1, 'B'), T('22:00')).text);
+    const good = JSON.parse(oldFile(setWinner(session(9), 1, 1, 'B')));
     expect(() => readBackup(JSON.stringify(good))).not.toThrow();
     const broken: [string, (f: typeof good) => void][] = [
       ['no data', (f) => delete f.data],
@@ -151,9 +154,9 @@ describe('backup', () => {
   });
 
   it('reads files from before court names were added', () => {
-    const file = JSON.parse(makeBackup(session(8), T('22:00')).text);
+    const file = JSON.parse(oldFile(session(8)));
     delete file.data.settings.courtNames;
-    expect(readBackup(JSON.stringify(file)).settings.courtNames).toEqual([]);
+    expect(readBackup(JSON.stringify(file)).groups[0].settings.courtNames).toEqual([]);
   });
 
   it('reminds when the last backup is too old', () => {

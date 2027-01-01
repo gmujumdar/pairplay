@@ -96,31 +96,53 @@ Ending a session keeps all its rounds and points. Next time, ticking the first p
 
 **Partners grid.** Below the table, each cell shows how two players did as partners. Switch between **Tonight** and **All time** at the top. Tonight shows each game, such as “W, L”. All time shows counts, such as “5W 2L”. On a phone, slide the grid sideways to see more players.
 
+## Groups
+
+Use groups if you organise more than one, for example two badminton groups and a pickleball group. Each group has its own players, sessions, points and settings. If you have only one group, you can skip this part.
+
+- The open group’s name shows in the dark band at the top of every screen. Check it before you tick players in.
+- The players you had before groups came are in a group called **My group**. Rename it in **Settings > This group > Group name**.
+- Someone who plays in two groups is in both lists. Their points are kept apart.
+
+**Change group.** Tap the group name in the top band, then tap the group you want.
+
+**Add a group.**
+
+1. Tap the group name in the top band, then **+ New group**.
+2. Type a name and choose the sport.
+3. Start with an empty list, or copy the names from another group. Copied players start at 0 points.
+4. Tap **Create group**. The new group opens.
+
+You can’t change or add a group while a session is running. The top band shows a lock. End the session first.
+
 ## Settings and backups
 
-Settings apply to every session on this phone.
+Settings has two parts. **This group** changes the open group only. **All groups on this phone** is shared by every group.
 
-| Setting | What it does | Starts as |
-| --- | --- | --- |
-| Remind me after (days) | How long before the app reminds you to back up | 14 days |
-| Sport | Changes wording only, such as “table” instead of “court” for table tennis | Badminton |
-| Time zone and time format | How dates and times show | India (IST), 8:40 pm style |
-| Points for a win / a loss | Points each player gets. Changes apply from the next round | +50 / −50 |
-| Usual number of courts | Courts a new session starts with | 2 |
-| Court names | Names shown on Round, in order, separated by commas, such as “A, B, C”. Leave empty to use numbers | Numbers |
-| Players | Rename, hide or show players |  |
+| Setting | Applies to | What it does | Starts as |
+| --- | --- | --- | --- |
+| Group name | This group | Shows in the top band | My group |
+| Sport | This group | Changes wording only, such as “table” instead of “court” for table tennis | Badminton |
+| Points for a win / a loss | This group | Points each player gets. Changes apply from the next round | +50 / −50 |
+| Usual number of courts | This group | Courts a new session starts with | 2 |
+| Court names | This group | Names shown on Round, in order, separated by commas, such as “A, B, C”. Leave empty to use numbers | Numbers |
+| Players | This group | Tap to open the list. Rename, hide or show players |  |
+| Time zone and time format | All groups | How dates and times show | India (IST), 8:40 pm style |
+| Remind me after (days) | All groups | How long before the app reminds you to back up | 14 days |
 
 **Why back up.** All data lives on this phone only. If the phone is lost, reset, or the browser data is cleared, everything is gone unless you have a backup file.
 
 **Is my data protected?** Under the backup buttons, the app says whether your browser agreed to keep your data. Safari can clear a site’s data if you don’t tap in it for seven days of Safari use. If the app says your data may be cleared, save a backup after every session.
 
-**Save a backup.** Go to **Settings > Backup** and tap **Save backup file**. A file named like `pairplay-backup-2026-12-18.json` downloads. Keep it somewhere safe, such as Google Drive or a WhatsApp message to yourself. A dot on the Settings tab means a backup is due.
+**Save a backup.** Go to **Settings > All groups on this phone** and tap **Save backup**. Choose the open group only, or **Everything**, then tap **Save backup file**. A file named like `pairplay-tuesday-badminton-2027-01-01.json` downloads. Check that the file is there, then keep it somewhere safe, such as Google Drive or a WhatsApp message to yourself. A dot on the Settings tab means a backup is due.
 
-**Restore or move to a new phone.** Open the app on the new phone, go to **Settings > Backup**, tap **Restore** and pick the backup file. This replaces everything on that phone with the backup, and can’t be undone.
+**Restore or move to a new phone.** Open the app on the new phone, go to **Settings > All groups on this phone**, tap **Restore** and pick the backup file. Tick the groups to bring back, then tap the **Restore** button. Each ticked group replaces the same group on the phone, and this can’t be undone. Groups you leave unticked stay as they are. Restore is not possible while a session is running.
+
+**Older backup files.** A file saved before groups came still works. The app asks whether to add it as a new group or replace one you have.
 
 If a backup file is damaged or incomplete, the app refuses it and changes nothing.
 
-**App version.** The version number is at the very bottom of Settings. This guide is for version 1.0.0. The number goes up with every change, so mention it when you report a problem. If you see an older number than expected, close the page and open it again.
+**App version.** The version number is at the very bottom of Settings. This guide is for version 0.3.0. The number goes up with every change, so mention it when you report a problem. If you see an older number than expected, close the page and open it again. One exception: an early version was marked 1.0.0 by mistake on 1 January 2027, and it is older than 0.3.0.
 
 ## Quick fixes
 
@@ -135,3 +157,5 @@ If a backup file is damaged or incomplete, the app refuses it and changes nothin
 | Points look wrong for a game | Go back to that round with the **‹** arrow and fix the winner |
 | “This backup file is damaged or incomplete” | Nothing was changed. Try another copy of the file, or an older backup |
 | Settings says the browser may clear your data | Save a backup after every session |
+| All my players or points seem to be missing | Another group may be open. Check the name in the top band and tap it to change group |
+| I can’t change group, add one or restore | A session is running. End it first |

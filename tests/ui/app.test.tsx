@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { version } from '../../package.json';
 import { App } from '../../src/app';
+import { openGroup } from '../../src/store/groups';
 import { memoryStorage } from '../../src/storage/storage';
 
 afterEach(() => {
@@ -49,7 +50,7 @@ describe('Tonight and Round screens', () => {
     expect(screen.getByRole('heading', { name: 'Tonight' })).toBeTruthy();
     expect(screen.getByLabelText('arrived 1').closest('li')!.textContent).toContain('Ben');
     expect(screen.getByLabelText('arrived 2').closest('li')!.textContent).toContain('Asha');
-    await waitFor(() => expect(storage.saved.sessions[0].attendance.map((a) => a.playerId).length).toBe(2));
+    await waitFor(() => expect(openGroup(storage.saved).sessions[0].attendance.map((a) => a.playerId).length).toBe(2));
   });
 
   it('explains when a name is already taken', async () => {
@@ -63,7 +64,7 @@ describe('Tonight and Round screens', () => {
   it('volunteering is one tap on the row', async () => {
     const storage = await startWith(['Asha', 'Ben', 'Chen', 'Divya', 'Eli']);
     fireEvent.click(screen.getByLabelText('Asha sits out next round'));
-    await waitFor(() => expect(storage.saved.sessions[0].attendance.find((a) => a.wantsToSit)).toBeTruthy());
+    await waitFor(() => expect(openGroup(storage.saved).sessions[0].attendance.find((a) => a.wantsToSit)).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: /Make round 1/ }));
     expect((await screen.findByLabelText('Sitting out')).textContent).toMatch(/Asha \(asked\)/);
   });
@@ -88,7 +89,7 @@ describe('Tonight and Round screens', () => {
     expect(court1.textContent).toMatch(/Won \+50/);
     expect(court1.textContent).toMatch(/−50/);
     expect(screen.queryByRole('button', { name: 'Reshuffle' })).toBeNull();
-    await waitFor(() => expect(storage.saved.sessions[0].rounds[0].games[0].winner).toBe('A'));
+    await waitFor(() => expect(openGroup(storage.saved).sessions[0].rounds[0].games[0].winner).toBe('A'));
 
     const confirm = vi.fn(() => false);
     vi.stubGlobal('confirm', confirm);
@@ -146,9 +147,44 @@ describe('End session', () => {
     const banner = screen.getByRole('banner');
     fireEvent.click(within(banner).getByRole('button', { name: 'End session' }));
     expect(confirm).toHaveBeenCalledTimes(1); // no backup question: no games were played
-    await waitFor(() => expect(storage.saved.sessions[0].ended).toBe(true));
+    await waitFor(() => expect(openGroup(storage.saved).sessions[0].ended).toBe(true));
     expect(screen.getByRole('heading', { name: 'Points' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'End session' })).toBeNull();
+  });
+});
+
+describe('Groups', () => {
+  const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+
+  it('adds a group with copied names, and switches back and forth', async () => {
+    await startWith([]);
+    const input = screen.getByLabelText('New player name');
+    for (const n of ['Asha', 'Ben']) {
+      fireEvent.input(input, { target: { value: n } });
+      tap('Add');
+    }
+    tap(/^Group: My group/);
+    tap('+ New group');
+    fireEvent.input(screen.getByLabelText('Group name'), { target: { value: 'Pickleball' } });
+    fireEvent.change(screen.getByLabelText('Sport'), { target: { value: 'pickleball' } });
+    fireEvent.click(screen.getByLabelText(/Copy names from My group/));
+    tap('Create group');
+    expect(screen.getByRole('button', { name: /^Group: Pickleball/ })).toBeTruthy();
+    expect(screen.getByText('Asha')).toBeTruthy();
+    fireEvent.input(screen.getByLabelText('New player name'), { target: { value: 'Chen' } });
+    tap('Add');
+
+    tap(/^Group: Pickleball/);
+    tap(/^My group/);
+    expect(screen.getByText('Asha')).toBeTruthy();
+    expect(screen.queryByText('Chen')).toBeNull();
+  });
+
+  it('is locked while a session runs', async () => {
+    await startWith(['Asha']);
+    tap(/^Group: My group. Locked/);
+    expect(screen.getByRole('alert').textContent).toMatch(/End this session first to change group/);
+    expect(screen.queryByRole('heading', { name: 'Groups' })).toBeNull();
   });
 });
 
@@ -159,9 +195,9 @@ describe('Settings', () => {
     const name = screen.getByLabelText('Name of Asha');
     fireEvent.input(name, { target: { value: 'Asha K' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(storage.saved.players[0].name).toBe('Asha K'));
+    await waitFor(() => expect(openGroup(storage.saved).players[0].name).toBe('Asha K'));
     fireEvent.click(screen.getAllByRole('button', { name: 'Hide' })[1]);
-    await waitFor(() => expect(storage.saved.players[1].hidden).toBe(true));
+    await waitFor(() => expect(openGroup(storage.saved).players[1].hidden).toBe(true));
   });
 
   it('shows the version and whether the browser protects the data', async () => {
@@ -189,6 +225,6 @@ describe('Settings', () => {
     const file = new File(['{"app":"pairplay","format":1,"data":{}}'], 'bad.json', { type: 'application/json' });
     fireEvent.change(screen.getByLabelText(/^Restore/), { target: { files: [file] } });
     expect(await screen.findByText(/damaged or incomplete/)).toBeTruthy();
-    expect(storage.saved.players.length).toBe(2);
+    expect(openGroup(storage.saved).players.length).toBe(2);
   });
 });

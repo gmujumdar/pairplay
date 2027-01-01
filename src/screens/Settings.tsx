@@ -1,20 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { ScreenProps } from '../app';
-import { markBackedUp, renamePlayer, setHidden, updateSettings } from '../store/actions';
+import type { Run, ScreenProps } from '../app';
+import { renamePlayer, setHidden, updateSettings } from '../store/actions';
+import { MAX_GROUP_NAME, renameGroup } from '../store/groups';
 import { dateIn, formatDay } from '../store/time';
-import type { Player, Settings, Sport } from '../store/types';
-import type { Run } from '../app';
-import { BackupError, downloadBackup, makeBackup, readBackup } from '../storage/backup';
+import { sports, type Player, type Settings, type Sport } from '../store/types';
+import { BackupError, readBackup } from '../storage/backup';
 import { APP_VERSION } from '../version';
-import { capital, placeWord } from './words';
-
-const sports: [Sport, string][] = [
-  ['badminton', 'Badminton'],
-  ['tennis', 'Tennis'],
-  ['pickleball', 'Pickleball'],
-  ['padel', 'Padel'],
-  ['table-tennis', 'Table tennis'],
-];
+import { capital, placeWord, sportNames } from './words';
 
 const zones: [string, string][] = [
   ['Asia/Kolkata', 'India (IST)'],
@@ -27,32 +19,19 @@ const zones: [string, string][] = [
   ['UTC', 'UTC'],
 ];
 
-export function SettingsScreen({ state, run, now, storage }: ScreenProps) {
+export function SettingsScreen({ state, run, group, runPhone, openPage, openRestore, storage }: ScreenProps) {
   const s = state.settings;
   const set = (change: Partial<Settings>) => run((st) => updateSettings(st, change));
   const [status, setStatus] = useState<string | null>(null);
   const last = state.lastBackupAt ? formatDay(dateIn(s.timeZone, new Date(state.lastBackupAt))) : null;
 
-  const save = () => {
-    const at = now();
-    const { name, text } = makeBackup(state, at);
-    downloadBackup(name, text);
-    run((st) => markBackedUp(st, at));
-    setStatus(`Saved ${name}. Keep it somewhere safe, e.g. Google Drive or WhatsApp to yourself.`);
-  };
-
-  const restore = async (e: Event) => {
+  const pickFile = async (e: Event) => {
     const input = e.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
     try {
-      const data = readBackup(await file.text());
-      const people = data.players.length;
-      const sessions = data.sessions.length;
-      if (!confirm(`Replace everything on this phone with this backup (${people} players, ${sessions} sessions)? This can't be undone.`)) return;
-      run(() => data);
-      setStatus(`Restored ${people} players and ${sessions} sessions.`);
+      openRestore(readBackup(await file.text()));
     } catch (err) {
       setStatus(err instanceof BackupError ? err.message : 'That file could not be read.');
     }
@@ -78,83 +57,25 @@ export function SettingsScreen({ state, run, now, storage }: ScreenProps) {
     <>
       <header class="bar">
         <h1>Settings</h1>
-        <p class="sub">Apply to every session on this phone</p>
+        <p class="sub">{group.name}</p>
       </header>
       <main class="screen single">
         <section class="group">
-          <h2 class="section-title">Backup</h2>
+          <h2 class="section-title">This group</h2>
           <div class="card">
-            <div class="setting">
-              <label for="backupReminderDays">
-                Remind me after (days)<span class="hint">{last ? `Last backup: ${last}` : 'No backup yet'}</span>
-              </label>
-              {num('backupReminderDays', 'Backup reminder in days')}
-            </div>
-            <div class="buttons">
-              <button type="button" class="primary grow" onClick={save}>
-                Save backup file
-              </button>
-              <label class="secondary file grow">
-                Restore
-                <input type="file" accept="application/json,.json" class="sr-only" onChange={restore} />
-              </label>
-            </div>
-            <Protection storage={storage} />
-            {status && (
-              <p class="hint pad" role="status">
-                {status}
-              </p>
-            )}
-          </div>
-        </section>
-        <section class="group">
-          <h2 class="section-title">Sport</h2>
-          <div class="card">
+            <GroupName key={group.name} name={group.name} save={(name) => runPhone((p) => renameGroup(p, group.id, name))} />
             <div class="setting">
               <label for="sport">
                 Sport<span class="hint">Changes wording only</span>
               </label>
               <select id="sport" value={s.sport} onChange={(e) => set({ sport: e.currentTarget.value as Sport })}>
-                {sports.map(([v, l]) => (
+                {sports.map((v) => (
                   <option value={v} key={v}>
-                    {l}
+                    {sportNames[v]}
                   </option>
                 ))}
               </select>
             </div>
-          </div>
-        </section>
-
-        <section class="group">
-          <h2 class="section-title">Date and time</h2>
-          <div class="card">
-            <div class="setting">
-              <label for="tz">Time zone</label>
-              <select id="tz" value={s.timeZone} onChange={(e) => set({ timeZone: e.currentTarget.value })}>
-                {zones.map(([v, l]) => (
-                  <option value={v} key={v}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div class="setting">
-              <span id="fmt">Time format</span>
-              <div class="segmented" role="group" aria-labelledby="fmt">
-                <button type="button" aria-pressed={s.hour12} onClick={() => set({ hour12: true })}>
-                  8:40 pm
-                </button>
-                <button type="button" aria-pressed={!s.hour12} onClick={() => set({ hour12: false })}>
-                  20:40
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="group">
-          <h2 class="section-title">Points and courts</h2>
-          <div class="card">
             <div class="setting">
               <label for="winPoints">Points for a win</label>
               {num('winPoints', 'Points for a win')}
@@ -188,19 +109,68 @@ export function SettingsScreen({ state, run, now, storage }: ScreenProps) {
                 }}
               />
             </div>
-          </div>
-        </section>
-
-        <section class="group">
-          <h2 class="section-title">Players ({state.players.length})</h2>
-          <div class="card">
+            <details class="roster-list">
+              <summary class="setting">
+                <span>
+                  Players<span class="hint">{state.players.length} saved. Rename, hide or show.</span>
+                </span>
+              </summary>
             {state.players.length === 0 ? (
               <p class="hint pad top">No players yet. Add them on the Tonight screen.</p>
             ) : (
               state.players.map((p) => <RosterRow key={p.id} player={p} run={run} />)
             )}
+              <p class="hint pad top">Hidden players leave the Tonight list but keep their points.</p>
+            </details>
           </div>
-          <p class="hint">Hidden players leave the Tonight list but keep their points.</p>
+        </section>
+
+        <section class="group">
+          <h2 class="section-title">All groups on this phone</h2>
+          <div class="card">
+            <div class="setting">
+              <label for="tz">Time zone</label>
+              <select id="tz" value={s.timeZone} onChange={(e) => set({ timeZone: e.currentTarget.value })}>
+                {zones.map(([v, l]) => (
+                  <option value={v} key={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div class="setting">
+              <span id="fmt">Time format</span>
+              <div class="segmented" role="group" aria-labelledby="fmt">
+                <button type="button" aria-pressed={s.hour12} onClick={() => set({ hour12: true })}>
+                  8:40 pm
+                </button>
+                <button type="button" aria-pressed={!s.hour12} onClick={() => set({ hour12: false })}>
+                  20:40
+                </button>
+              </div>
+            </div>
+            <div class="setting">
+              <label for="backupReminderDays">
+                Remind me after (days)<span class="hint">{last ? `${group.name}: last backup ${last}` : `${group.name}: no backup yet`}</span>
+              </label>
+              {num('backupReminderDays', 'Backup reminder in days')}
+            </div>
+            <div class="buttons">
+              <button type="button" class="secondary grow" onClick={() => openPage('save-backup')}>
+                Save backup
+              </button>
+              <label class="secondary file grow">
+                Restore
+                <input type="file" accept="application/json,.json" class="sr-only" onChange={pickFile} />
+              </label>
+            </div>
+            <Protection storage={storage} />
+            {status && (
+              <p class="note inset" role="status">
+                {status}
+              </p>
+            )}
+          </div>
         </section>
 
         <p class="about">
@@ -227,6 +197,27 @@ function protectionText(answer: boolean | null | undefined): string {
   if (answer === undefined) return '';
   if (answer) return 'This browser agreed to keep your data. Still save a backup now and then.';
   return 'This browser may clear your data if you don’t use PairPlay for a while. Save a backup after every session.';
+}
+
+function GroupName({ name, save }: { name: string; save: (name: string) => boolean }) {
+  const [text, setText] = useState(name);
+  return (
+    <form
+      class="setting"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!save(text)) setText(name);
+      }}
+    >
+      <label for="group-name">Group name</label>
+      <input id="group-name" class="group-name" value={text} maxLength={MAX_GROUP_NAME} autocomplete="off" onInput={(e) => setText(e.currentTarget.value)} />
+      {text.trim() !== name && (
+        <button type="submit" class="small-btn">
+          Save
+        </button>
+      )}
+    </form>
+  );
 }
 
 function RosterRow({ player, run }: { player: Player; run: Run }) {

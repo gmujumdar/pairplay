@@ -110,7 +110,7 @@ All data stays on the one device, in the browser’s IndexedDB storage.
 
 ## Groups, backup and reset
 
-Added 1 Jan 2027. **Built in steps: safer backup is in version 1.0.0; groups, reset and delete come next.** The sections above describe the app before groups; this section says what changes. Mock-ups: [groups and reset screens](https://claude.ai/artifact/7FonxHtXKeQikbQQLmq8fa).
+Added 1 Jan 2027. **Built in steps: safer backup and groups are in version 0.3.0; reset and delete come last, in version 1.0.0.** The sections above describe the app before groups; this section says what changes. Mock-ups: [groups and reset screens](https://claude.ai/artifact/7FonxHtXKeQikbQQLmq8fa).
 
 ### Data
 
@@ -142,7 +142,7 @@ A new Group record sits above players and sessions. The pairing, sit-out and poi
 ### Backup and restore
 
 - **File:** format 2, holding one or more groups. The name says what is inside, for example `pairplay-tuesday-badminton-2027-01-01.json` or `pairplay-all-2027-01-01.json`.
-- **Checks:** a file with missing or wrong parts is refused before anything changes (from version 1.0.0).
+- **Checks:** a file with missing or wrong parts is refused before anything changes.
 - **Matching:** a group in the file replaces the group with the same id on the phone, after a confirm step. If there is none, it is added. A format 1 file has no group, so the organiser chooses to add it as a new group or replace an existing one.
 - **Running session:** a backup taken during a session restores with that session ended.
 - **Last backup date:** kept for each group. It means a download was started; the browser does not tell the app whether the file was saved.
@@ -164,7 +164,7 @@ A reset group keeps only its name and sport, and its other settings go back to t
 
 ### Keeping data safe in Safari
 
-Safari can delete a site’s saved data after seven days of browser use without a tap on that site ([MDN](https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)). The app asks the browser to keep its data, and Settings shows whether the browser agreed (from version 1.0.0). It is not confirmed that this always stops Safari’s seven-day clean-up, so regular backups still matter. Safari and Chrome do not share data, so the organiser should use one browser.
+Safari can delete a site’s saved data after seven days of browser use without a tap on that site ([MDN](https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)). The app asks the browser to keep its data, and Settings shows whether the browser agreed. It is not confirmed that this always stops Safari’s seven-day clean-up, so regular backups still matter. Safari and Chrome do not share data, so the organiser should use one browser.
 
 ### Tests
 
@@ -195,7 +195,7 @@ Every change is checked automatically before it goes live.
 - **Screen tests (Playwright):** a full session run through at 360 px and 1280 px wide, including tick-in order, a swap, points, settings and a backup download.
 - **Release:** code lives in a public GitHub repo. A change goes in through a pull request; GitHub Actions runs all tests, then publishes to GitHub Pages when the change is merged.
 
-**App version:** kept in `package.json` and shown at the bottom of Settings. A new feature raises the middle number (1.0.0 to 1.1.0); a fix raises the last one (1.0.0 to 1.0.1). The tests on a pull request fail if the app changed and the version did not go up.
+**App version:** kept in `package.json` and shown at the bottom of Settings. A new feature raises the middle number (0.3.0 to 0.4.0); a fix raises the last one (0.3.0 to 0.3.1). The tests on a pull request fail if the app changed and the version did not go up. Version 1.0.0 is for when groups, reset and delete are all done. The first step was published as 1.0.0 too early, so the number went back once, to 0.3.0.
 
 ## Code folder layout
 

@@ -219,6 +219,7 @@ button:disabled { cursor: default; }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .note .secondary { width: 100%; margin-top: 10px; }
 .note.inset { margin: 0 14px 12px; }
+.small-btn.danger { border-color: var(--red); color: var(--red); font-weight: 700; min-height: 44px; }
 .group-name { flex: 1; min-width: 0; max-width: 220px; height: 44px; padding: 0 10px; border: 1px solid var(--field); border-radius: 8px; font-size: 16px; }
 .roster-list { border-top: 1px solid var(--line-soft); }
 .roster-list summary { cursor: pointer; list-style: none; }

@@ -12,11 +12,12 @@ import { PointsScreen } from './screens/Points';
 import { SettingsScreen } from './screens/Settings';
 import { GroupsScreen, NewGroupScreen } from './screens/Groups';
 import { RestoreScreen, SaveBackupScreen } from './screens/Backup';
+import { DeleteGroupScreen, ResetScreen } from './screens/Reset';
 
 export type Tab = 'players' | 'round' | 'points' | 'settings';
 
 /** Screens opened from a tab or the top band. Each has its own Cancel button, and no tab bar. */
-export type Page = 'groups' | 'new-group' | 'save-backup' | 'restore';
+export type Page = 'groups' | 'new-group' | 'save-backup' | 'restore' | 'reset' | 'delete-group';
 
 const tabs: [Tab, string][] = [
   ['players', 'Tonight'],
@@ -145,6 +146,8 @@ export function App({ storage, now = () => new Date(), seed = () => Date.now() }
       {page === 'new-group' && <NewGroupScreen {...ctx} />}
       {page === 'save-backup' && <SaveBackupScreen {...ctx} />}
       {page === 'restore' && backup && <RestoreScreen {...ctx} backup={backup} />}
+      {page === 'reset' && <ResetScreen {...ctx} />}
+      {page === 'delete-group' && <DeleteGroupScreen {...ctx} />}
       {page === null && <nav class="tabs" aria-label="Screens">
         {tabs.map(([id, label]) => (
           <button type="button" key={id} class={tab === id ? 'active' : ''} aria-current={tab === id} onClick={() => goTo(id)}>

@@ -4,10 +4,12 @@ import { addPlayer, endSession, makeRound, setWinner, startSession, toggleHere, 
 import {
   addGroup,
   emptyPhone,
+  markGroupsBackedUp,
   openGroup,
   openState,
   renameGroup,
   restoreGroups,
+  sessionsNotBackedUp,
   switchGroup,
   withOpenState,
 } from '../../src/store/groups';
@@ -168,5 +170,17 @@ describe('backup of one group or everything', () => {
       damage(copy);
       expect(() => readBackup(JSON.stringify(copy)), damage.toString()).toThrow(BackupError);
     }
+  });
+
+  it('counts sessions that are not in the last backup', () => {
+    let p = twoGroups();
+    expect(sessionsNotBackedUp(openGroup(p))).toBe(1);
+    p = markGroupsBackedUp(p, ['pic'], T('22:00'));
+    expect(sessionsNotBackedUp(openGroup(p))).toBe(0);
+    expect(sessionsNotBackedUp(group(p, 'tue'))).toBe(1);
+    // A session still running at backup time may have changed since.
+    p = markGroupsBackedUp(play(p, 'pic-2', '18'), ['pic'], T('20:00', '18'));
+    p = change(p, endSession);
+    expect(sessionsNotBackedUp(openGroup(p))).toBe(1);
   });
 });

@@ -142,7 +142,26 @@ Settings has two parts. **This group** changes the open group only. **All groups
 
 If a backup file is damaged or incomplete, the app refuses it and changes nothing.
 
-**App version.** The version number is at the very bottom of Settings. This guide is for version 0.3.0. The number goes up with every change, so mention it when you report a problem. If you see an older number than expected, close the page and open it again. One exception: an early version was marked 1.0.0 by mistake on 1 January 2027, and it is older than 0.3.0.
+## Start again: reset or delete
+
+Both are in **Settings > Clear data**. Neither can be undone without a backup, and neither works while a session is running.
+
+| Choice | What it removes | What stays |
+| --- | --- | --- |
+| **Reset**, this group only | The group’s players, sessions, points and settings | The empty group, with its name and sport. Other groups |
+| **Reset**, Everything | All groups and all settings | One empty group called My group |
+| **Delete group** | The open group and everything in it | Other groups |
+
+1. Tap **Reset…** or **Delete…**. For Reset, choose the group only or **Everything**.
+2. The app suggests a backup, and shows how many sessions would be lost. Tap **Save backup file** and check that the file is there. You can skip this.
+3. Type the group’s name to confirm, or RESET for everything. The button works once the text matches.
+4. Tap the button. To get a group back later, restore its backup file.
+
+**Delete group** shows only when you have more than one group. Open the group you want to delete first.
+
+## App version
+
+The version number is at the very bottom of Settings. This guide is for version 1.0.0. The number goes up with every change, so mention it when you report a problem. If you see an older number than expected, close the page and open it again. An early version was also marked 1.0.0 by mistake on 1 January 2027. If Settings has no Clear data part, you have the early one.
 
 ## Quick fixes
 
@@ -159,3 +178,4 @@ If a backup file is damaged or incomplete, the app refuses it and changes nothin
 | Settings says the browser may clear your data | Save a backup after every session |
 | All my players or points seem to be missing | Another group may be open. Check the name in the top band and tap it to change group |
 | I can’t change group, add one or restore | A session is running. End it first |
+| Delete group is missing from Settings | You have only one group. Use Reset instead |

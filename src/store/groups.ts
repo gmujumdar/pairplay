@@ -134,9 +134,50 @@ export function addGroup(
   return { ...phone, groups: [...phone.groups, group], openGroupId: group.id };
 }
 
+// ---- Reset and delete ----
+
+/** What the organiser types to confirm. Capitals and extra spaces don't matter. */
+export const confirmWord = (group: Group | null) => (group ? group.name : 'RESET');
+export const confirmed = (typed: string, group: Group | null) => same(typed, confirmWord(group));
+
+/** Empties a group. It stays in the list with the same id, name and sport. */
+export function resetGroup(phone: Phone, id: string): Phone {
+  needNoSession(phone, 'reset');
+  const groups = phone.groups.map((g) => {
+    if (g.id !== id) return g;
+    const empty = emptyGroup(g.id, g.name);
+    return { ...empty, settings: { ...empty.settings, sport: g.settings.sport } };
+  });
+  return { ...phone, groups, oldCopyGroupId: phone.oldCopyGroupId === id ? null : phone.oldCopyGroupId };
+}
+
+/** Removes every group and setting. The app starts again with one empty group. */
+export function resetEverything(phone: Phone, newId: () => string): Phone {
+  needNoSession(phone, 'reset');
+  return emptyPhone(newId());
+}
+
+export function deleteGroup(phone: Phone, id: string): Phone {
+  needNoSession(phone, 'delete a group');
+  if (phone.groups.length < 2) throw new UserError('This is the only group. Use Reset instead.');
+  const groups = phone.groups.filter((g) => g.id !== id);
+  return {
+    ...phone,
+    groups,
+    openGroupId: phone.openGroupId === id ? groups[0].id : phone.openGroupId,
+    oldCopyGroupId: phone.oldCopyGroupId === id ? null : phone.oldCopyGroupId,
+  };
+}
+
 // ---- Backups ----
 
 export const hasData = (g: Group) => g.players.length > 0 || g.sessions.length > 0;
+
+/** Sessions that started after a group's last backup, or were still running when it was made. */
+export function sessionsNotBackedUp(g: Group): number {
+  const at = g.lastBackupAt ? new Date(g.lastBackupAt).getTime() : -Infinity;
+  return g.sessions.filter((s) => s.id === g.runningAtBackup || new Date(s.startedAt).getTime() > at).length;
+}
 
 export function markGroupsBackedUp(phone: Phone, ids: string[], now: Date): Phone {
   return {

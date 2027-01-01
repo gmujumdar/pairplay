@@ -19,7 +19,7 @@ const zones: [string, string][] = [
   ['UTC', 'UTC'],
 ];
 
-export function SettingsScreen({ state, run, group, runPhone, openPage, openRestore, storage }: ScreenProps) {
+export function SettingsScreen({ state, run, phone, group, runPhone, openPage, openRestore, storage }: ScreenProps) {
   const s = state.settings;
   const set = (change: Partial<Settings>) => run((st) => updateSettings(st, change));
   const [status, setStatus] = useState<string | null>(null);
@@ -169,6 +169,30 @@ export function SettingsScreen({ state, run, group, runPhone, openPage, openRest
               <p class="note inset" role="status">
                 {status}
               </p>
+            )}
+          </div>
+        </section>
+
+        <section class="group">
+          <h2 class="section-title">Clear data</h2>
+          <div class="card">
+            <div class="setting">
+              <span>
+                Reset<span class="hint">Empty this group, or everything</span>
+              </span>
+              <button type="button" class="small-btn danger" onClick={() => openPage('reset', 'reset')}>
+                Reset…
+              </button>
+            </div>
+            {phone.groups.length > 1 && (
+              <div class="setting">
+                <span>
+                  Delete group<span class="hint">Remove {group.name} from the list</span>
+                </span>
+                <button type="button" class="small-btn danger" onClick={() => openPage('delete-group', 'delete a group')}>
+                  Delete…
+                </button>
+              </div>
             )}
           </div>
         </section>

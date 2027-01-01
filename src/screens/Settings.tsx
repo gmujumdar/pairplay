@@ -31,10 +31,6 @@ export function SettingsScreen({ state, run, now, storage }: ScreenProps) {
   const s = state.settings;
   const set = (change: Partial<Settings>) => run((st) => updateSettings(st, change));
   const [status, setStatus] = useState<string | null>(null);
-  const [isProtected, setProtected] = useState<boolean | null | undefined>(undefined);
-  useEffect(() => {
-    storage.isProtected().then(setProtected);
-  }, [storage]);
   const last = state.lastBackupAt ? formatDay(dateIn(s.timeZone, new Date(state.lastBackupAt))) : null;
 
   const save = () => {
@@ -103,7 +99,7 @@ export function SettingsScreen({ state, run, now, storage }: ScreenProps) {
                 <input type="file" accept="application/json,.json" class="sr-only" onChange={restore} />
               </label>
             </div>
-            <p class="hint pad">{protectionText(isProtected)}</p>
+            <Protection storage={storage} />
             {status && (
               <p class="hint pad" role="status">
                 {status}
@@ -215,6 +211,15 @@ export function SettingsScreen({ state, run, now, storage }: ScreenProps) {
       </main>
     </>
   );
+}
+
+/** Its own component, so a late answer redraws only this line and not a field being typed in. */
+function Protection({ storage }: Pick<ScreenProps, 'storage'>) {
+  const [answer, setAnswer] = useState<boolean | null | undefined>(undefined);
+  useEffect(() => {
+    storage.isProtected().then(setAnswer);
+  }, [storage]);
+  return <p class="hint pad">{protectionText(answer)}</p>;
 }
 
 /** What the browser answered when asked to keep the data. Nothing is shown until it answers. */

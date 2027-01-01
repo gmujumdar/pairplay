@@ -171,6 +171,18 @@ describe('Settings', () => {
     expect(await screen.findByText(/agreed to keep your data/)).toBeTruthy();
   });
 
+  it('keeps what is being typed when the browser answers late about protecting data', async () => {
+    let answer = (_: boolean) => {};
+    const storage = { ...memoryStorage(), isProtected: () => new Promise<boolean>((r) => (answer = r)) };
+    render(<App storage={storage} now={clock} seed={() => 7} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Settings' }));
+    const field = screen.getByLabelText('Points for a win') as HTMLInputElement;
+    fireEvent.input(field, { target: { value: '100' } });
+    answer(true);
+    await screen.findByText(/agreed to keep your data/);
+    expect(field.value).toBe('100');
+  });
+
   it('a damaged backup changes nothing', async () => {
     const storage = await startWith(['Asha', 'Ben']);
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));

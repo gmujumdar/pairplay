@@ -75,6 +75,15 @@ test('swap a player, see points, and use settings', async ({ page }, info) => {
   await expect(page.locator('table.points tbody td.left')).toHaveText([...names].sort());
   await page.screenshot({ path: `test-results/${info.project.name}-points-sorted.png`, fullPage: true });
 
+  // The names in the Partners grid pass behind the tab bar when scrolling, not over it.
+  const tab = (await page.locator('.tabs button').first().boundingBox())!;
+  const name = page.locator('table.grid tbody th').last();
+  await name.evaluate((th, y) => window.scrollBy(0, th.getBoundingClientRect().top - y), tab.y + 10);
+  const over = (await name.boundingBox())!;
+  expect(Math.abs(over.y - (tab.y + 10))).toBeLessThan(2);
+  const top = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('nav, table')?.tagName, [over.x + 20, over.y + 15]);
+  expect(top).toBe('NAV');
+
   // Settings: change win points, and it is kept.
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Points for a win').fill('100');
